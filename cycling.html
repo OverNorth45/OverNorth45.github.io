@@ -75,6 +75,7 @@
       <div><a href="./index.html">← Top / Hubへ戻る</a></div>
       <h1 style="margin: 10px 0 6px; font-size: 1.4rem;">GPX Route Log</h1>
       <div id="track-title" style="color: var(--muted);">読み込み中...</div>
+      <p id="route-note" style="color: var(--muted); margin: 6px 0 0;"></p>
 
       <div class="stats">
         <div class="stat-box">
@@ -96,11 +97,11 @@
   <script>
     // ここに「ルートID：GPXファイルやメモ」を追記していくだけで増やせます
     const ROUTES = {
-      '2026-11-ride': {
-        title: '晩秋ロード・グラベル周回',
-        date: '2026-11-15',
-        gpx: './gpx/2026-11-ride.gpx',
-        note: '冷え込みが強まる前の走り納め感覚でペース確認。'
+      '261002-rapid-airport': {
+        title: '人力快速エアポート',
+        date: '2026-10-02',
+        gpx: './gpx/261002人力快速エアポート.gpx',
+        note: '夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。'
       },
       'sample': {
         title: 'テストルート',
@@ -117,7 +118,6 @@
     document.getElementById('track-title').textContent =
       current.date ? `${current.date} — ${current.title}` : current.title;
 
-    // もし cycling.html 内に #route-note 要素を作っておくならメモも反映
     const noteEl = document.getElementById('route-note');
     if (noteEl) {
       noteEl.textContent = current.note || '';
