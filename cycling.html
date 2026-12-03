@@ -93,13 +93,12 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-gpx@1.7.0/gpx.min.js"></script>
   <script>
     const ROUTES = {
       '261002-rapid-airport': {
         title: '人力快速エアポート',
         date: '2026-10-02',
-        gpx: './gpx/261002人力快速エアポート',
+        gpxFile: '261002人力快速エアポート',
         note: '夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。'
       }
     };
@@ -119,51 +118,94 @@
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
-    // 1. まずファイル自体がHTTP 200で取得できるか確認
-    fetch(encodeURI(current.gpx))
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function parseGpxXml(xmlText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'application/xml');
+
+      if (doc.querySelector('parsererror')) {
+        throw new Error('GPX/XMLの解析に失敗しました');
+      }
+
+      let pts = Array.from(doc.querySelectorAll('trkpt'));
+      if (pts.length === 0) {
+        pts = Array.from(doc.querySelectorAll('rtept'));
+      }
+
+      const latLngs = [];
+      let totalMeters = 0;
+      let elevationGain = 0;
+      let prevLat = null;
+      let prevLon = null;
+      let prevEle = null;
+
+      for (const pt of pts) {
+        const lat = parseFloat(pt.getAttribute('lat'));
+        const lon = parseFloat(pt.getAttribute('lon'));
+        if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+
+        latLngs.push([lat, lon]);
+
+        if (prevLat !== null && prevLon !== null) {
+          totalMeters += haversineMeters(prevLat, prevLon, lat, lon);
+        }
+        prevLat = lat;
+        prevLon = lon;
+
+        const eleNode = pt.querySelector('ele');
+        if (eleNode && eleNode.textContent !== '') {
+          const ele = parseFloat(eleNode.textContent);
+          if (!Number.isNaN(ele)) {
+            if (prevEle !== null && ele > prevEle) {
+              elevationGain += ele - prevEle;
+            }
+            prevEle = ele;
+          }
+        }
+      }
+
+      return { latLngs, totalMeters, elevationGain };
+    }
+
+    const encodedUrl = `./gpx/${encodeURIComponent(current.gpxFile)}`;
+
+    fetch(encodedUrl)
       .then(async (res) => {
-        const text = await res.text();
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status} (${current.gpx})`);
+          throw new Error(`HTTP ${res.status}`);
         }
-        return text;
+        return res.text();
       })
-      .then((gpxText) => {
-        if (typeof L.GPX !== 'function') {
-          throw new Error('L.GPX が読み込まれていません');
+      .then((xmlText) => {
+        const { latLngs, totalMeters, elevationGain } = parseGpxXml(xmlText);
+        if (latLngs.length === 0) {
+          throw new Error('ルート座標（trkpt/rtept）が見つかりませんでした');
         }
 
-        const gpx = new L.GPX(gpxText, {
-          async: true,
-          polyline_options: {
-            color: '#ff7a1a',
-            weight: 4,
-            opacity: 0.9
-          }
-        });
+        const polyline = L.polyline(latLngs, {
+          color: '#ff7a1a',
+          weight: 4,
+          opacity: 0.9
+        }).addTo(map);
 
-        gpx.on('loaded', function(e) {
-          const layer = e.target;
-          const bounds = layer.getBounds();
-          if (bounds && bounds.isValid()) {
-            map.fitBounds(bounds);
-          }
-          const distanceKm = (layer.get_distance() / 1000).toFixed(1);
-          const elevationGainM = Math.round(layer.get_elevation_gain());
+        map.fitBounds(polyline.getBounds(), { padding: [20, 20] });
 
-          document.getElementById('dist').textContent = `${distanceKm} km`;
-          document.getElementById('gain').textContent = `${elevationGainM} m`;
-        });
-
-        gpx.on('error', function(err) {
-          titleEl.textContent = `${current.title}（GPX解析エラー）`;
-          console.error(err);
-        });
-
-        gpx.addTo(map);
+        document.getElementById('dist').textContent = `${(totalMeters / 1000).toFixed(1)} km`;
+        document.getElementById('gain').textContent = `${Math.round(elevationGain)} m`;
       })
       .catch((err) => {
-        titleEl.textContent = `${current.title}（取得失敗: ${err.message}）`;
+        titleEl.textContent = `${current.title}（${err.message}）`;
         console.error(err);
       });
   </script>
