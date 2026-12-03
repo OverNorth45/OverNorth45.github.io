@@ -94,6 +94,15 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    /* =========================================================================
+       【新しいGPXルートを追加するときの手順】
+       1. リポジトリの gpx/ フォルダに「YYMMDD + 2桁番号.gpx」をアップする
+          例: gpx/26100202.gpx
+       2. 下の ROUTES に「'YYMMDDNN': { ... }」のブロックをカンマ区切りで追記する
+          ※キー名（'26100202'）と gpxFile（'26100202.gpx'）を揃えると管理しやすい
+       3. index.html 側に ./cycling.html?route=YYMMDDNN へのリンクを追加する
+          例: <a href="./cycling.html?route=26100202">ルート名</a>
+       ========================================================================= */
     const ROUTES = {
       '26100201': {
         title: '人力快速エアポート',
@@ -101,6 +110,15 @@
         gpxFile: '26100201.gpx',
         note: '夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。'
       }
+     
+      // ▼ ここに新しいルートを追記する（直前の } の後ろにカンマ , を忘れずに）
+      // ,
+      // '26100202': {
+      //   title: 'ここにルート名を書く',
+      //   date: 'YYYY-MM-DD',
+      //   gpxFile: '26100202.gpx',
+      //   note: 'ここに一言メモや感想を書く'
+      // }
     };
 
     const params = new URLSearchParams(window.location.search);
@@ -193,6 +211,7 @@
           throw new Error('ルート座標（trkpt/rtept）が見つかりませんでした');
         }
 
+        // 経路の色を変えたいときは下の color を '#ff0000'（赤）や '#0000ff'（青）に変更
         const polyline = L.polyline(latLngs, {
           color: '#ff0000',
           weight: 4,
