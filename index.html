@@ -110,6 +110,20 @@
       margin-right: 8px;
       font-weight: 600;
     }
+    .log-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+    }
+    .date {
+      color: var(--muted);
+    }
+    .log-body {
+      color: var(--text);
+    }
+    <!-- cssのスタイルを変える中ここに追加 -->
   </style>
 </head>
 <body>
@@ -131,10 +145,22 @@
     <section>
       <h2>Progress &amp; Activity</h2>
       <ul class="log-list">
-        <li><span class="meta">[進行中]</span> 個人サイト（ハブ＋ログ）の調整</li>
-        <li><span class="meta">[予定]</span> 次の旅・ライドや頒布物の記録整理</li>
-        <li><span class="meta">[済]</span> 2026-12-03 本ページ作成・公開</li>
-        <li><span class="meta">[済]</span> 2026-09-20 最果てケットにて『旅行先を決めたらハザードマップを描こう-北海道礼文郡礼文町編-』を頒布</li>
+        <li>
+          <div class="log-head"><span class="meta">[進行中]</span></div>
+          <div class="log-body">個人サイト（ハブ＋ログ）の調整</div>
+        </li>
+        <li>
+          <div class="log-head"><span class="meta">[予定]</span></div>
+          <div class="log-body">次の旅・ライドや頒布物の記録整理</div>
+        </li>
+        <li>
+          <div class="log-head"><span class="meta">[済]</span><span class="date">2026-12-03</span></div>
+          <div class="log-body">本ページ作成・公開</div>
+        </li>
+        <li>
+          <div class="log-head"><span class="meta">[済]</span><span class="date">2026-09-20</span></div>
+          <div class="log-body">最果てケットにて『旅行先を決めたらハザードマップを描こう-北海道礼文郡礼文町編-』を頒布</div>
+        </li>
       </ul>
     </section>
 
