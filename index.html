@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OverNorth45 — Portal & Log</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2428;
+      --muted: #5c6670;
+      --line: #e2e6ec;
+      --accent: #1f4e78;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+    .bio {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .btn.sub {
+      background: #eef2f6;
+      color: var(--text);
+    }
+    ul.log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    ul.log-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    ul.log-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 名刺ハブエリア -->
+    <section>
+      <h1>OverNorth45</h1>
+      <p class="bio">ひとこと自己紹介・同人活動の案内などをここに書きます。</p>
+      <div class="links">
+        <a class="btn" href="https://example.com" target="_blank" rel="noopener">X / SNS</a>
+        <a class="btn sub" href="https://example.com" target="_blank" rel="noopener">作品・同人リンク</a>
+        <a class="btn sub" href="https://example.com" target="_blank" rel="noopener">その他</a>
+      </div>
+    </section>
+
+    <!-- 2. 進捗報告エリア -->
+    <section>
+      <h2>Progress（進捗）</h2>
+      <ul class="log-list">
+        <li><span class="meta">[進行中]</span> 個人サイトの土台を作成中</li>
+        <li><span class="meta">[予定]</span> 次のライド・旅行の記録を追記</li>
+      </ul>
+    </section>
+
+    <!-- 3. 旅行・自転車ログエリア -->
+    <section>
+      <h2>Travel & Cycling Log（旅行・自転車）</h2>
+      <ul class="log-list">
+        <li>
+          <span class="meta">2026-12-03</span>
+          <strong>最初のログテスト</strong> — ここに短い感想や走行距離・ルートメモを1〜2行で書きます。
+        </li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
