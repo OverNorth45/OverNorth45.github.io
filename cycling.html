@@ -94,7 +94,34 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
   <script>
-    const gpxPath = './gpx/sample.gpx';
+    // ここに「ルートID：GPXファイルやメモ」を追記していくだけで増やせます
+    const ROUTES = {
+      '2026-11-ride': {
+        title: '晩秋ロード・グラベル周回',
+        date: '2026-11-15',
+        gpx: './gpx/2026-11-ride.gpx',
+        note: '冷え込みが強まる前の走り納め感覚でペース確認。'
+      },
+      'sample': {
+        title: 'テストルート',
+        date: '2026-12-03',
+        gpx: './gpx/sample.gpx',
+        note: '最初のGPX表示テスト用データ。'
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const routeKey = params.get('route');
+    const current = ROUTES[routeKey] || Object.values(ROUTES)[0];
+
+    document.getElementById('track-title').textContent =
+      current.date ? `${current.date} — ${current.title}` : current.title;
+
+    // もし cycling.html 内に #route-note 要素を作っておくならメモも反映
+    const noteEl = document.getElementById('route-note');
+    if (noteEl) {
+      noteEl.textContent = current.note || '';
+    }
 
     const map = L.map('map');
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -102,7 +129,7 @@
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
-    const gpx = new L.GPX(gpxPath, {
+    const gpx = new L.GPX(current.gpx, {
       async: true,
       polyline_options: {
         color: '#ff7a1a',
@@ -115,9 +142,6 @@
       const layer = e.target;
       map.fitBounds(layer.getBounds());
 
-      document.getElementById('track-title').textContent =
-        layer.get_name() || gpxPath;
-
       const distanceKm = (layer.get_distance() / 1000).toFixed(1);
       const elevationGainM = Math.round(layer.get_elevation_gain());
 
@@ -127,7 +151,7 @@
 
     gpx.on('error', function() {
       document.getElementById('track-title').textContent =
-        'GPXファイルを読み込めませんでした（パスやファイル名を確認してください）。';
+        `${current.title}（GPX ${current.gpx} の読み込みに失敗しました）`;
     });
 
     gpx.addTo(map);
