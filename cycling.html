@@ -101,12 +101,6 @@
         date: '2026-10-02',
         gpx: './gpx/261002人力快速エアポート',
         note: '夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。'
-      },
-      'sample': {
-        title: 'テストルート',
-        date: '2026-12-03',
-        gpx: './gpx/sample.gpx',
-        note: '最初のGPX表示テスト用データ。'
       }
     };
 
@@ -115,53 +109,63 @@
     const current = ROUTES[routeKey] || Object.values(ROUTES)[0];
 
     const titleEl = document.getElementById('track-title');
-    titleEl.textContent = current.date ? `${current.date} — ${current.title}` : current.title;
-
     const noteEl = document.getElementById('route-note');
-    if (noteEl) {
-      noteEl.textContent = current.note || '';
-    }
+    titleEl.textContent = current.date ? `${current.date} — ${current.title}` : current.title;
+    if (noteEl) noteEl.textContent = current.note || '';
 
     const map = L.map('map').setView([43.06, 141.35], 9);
-
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
-    if (typeof L.GPX !== 'function') {
-      titleEl.textContent = `${current.title}（leaflet-gpx の読み込みに失敗しました）`;
-    } else {
-      const gpx = new L.GPX(current.gpx, {
-        async: true,
-        polyline_options: {
-          color: '#ff7a1a',
-          weight: 4,
-          opacity: 0.9
+    // 1. まずファイル自体がHTTP 200で取得できるか確認
+    fetch(encodeURI(current.gpx))
+      .then(async (res) => {
+        const text = await res.text();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${current.gpx})`);
         }
-      });
-
-      gpx.on('loaded', function(e) {
-        const layer = e.target;
-        const bounds = layer.getBounds();
-        if (bounds && bounds.isValid()) {
-          map.fitBounds(bounds);
+        return text;
+      })
+      .then((gpxText) => {
+        if (typeof L.GPX !== 'function') {
+          throw new Error('L.GPX が読み込まれていません');
         }
 
-        const distanceKm = (layer.get_distance() / 1000).toFixed(1);
-        const elevationGainM = Math.round(layer.get_elevation_gain());
+        const gpx = new L.GPX(gpxText, {
+          async: true,
+          polyline_options: {
+            color: '#ff7a1a',
+            weight: 4,
+            opacity: 0.9
+          }
+        });
 
-        document.getElementById('dist').textContent = `${distanceKm} km`;
-        document.getElementById('gain').textContent = `${elevationGainM} m`;
+        gpx.on('loaded', function(e) {
+          const layer = e.target;
+          const bounds = layer.getBounds();
+          if (bounds && bounds.isValid()) {
+            map.fitBounds(bounds);
+          }
+          const distanceKm = (layer.get_distance() / 1000).toFixed(1);
+          const elevationGainM = Math.round(layer.get_elevation_gain());
+
+          document.getElementById('dist').textContent = `${distanceKm} km`;
+          document.getElementById('gain').textContent = `${elevationGainM} m`;
+        });
+
+        gpx.on('error', function(err) {
+          titleEl.textContent = `${current.title}（GPX解析エラー）`;
+          console.error(err);
+        });
+
+        gpx.addTo(map);
+      })
+      .catch((err) => {
+        titleEl.textContent = `${current.title}（取得失敗: ${err.message}）`;
+        console.error(err);
       });
-
-      gpx.on('error', function(err) {
-        console.error('GPX load error:', err);
-        titleEl.textContent = `${current.title}（GPX読込エラー: ${current.gpx}）`;
-      });
-
-      gpx.addTo(map);
-    }
   </script>
 </body>
 </html>
