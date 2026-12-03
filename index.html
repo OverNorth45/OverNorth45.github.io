@@ -6,19 +6,28 @@
   <title>OverNorth45 — Portal & Log</title>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #1f2428;
-      --muted: #5c6670;
-      --line: #e2e6ec;
-      --accent: #1f4e78;
+      --bg: #070b14;
+      --card: rgba(13, 22, 40, 0.92);
+      --text: #e8f1ff;
+      --muted: #8fa4c4;
+      --line: rgba(41, 232, 255, 0.24);
+      --cyan: #29e8ff;
+      --orange: #ff7a1a;
+      --orange-glow: rgba(255, 122, 26, 0.35);
+      --cyan-glow: rgba(41, 232, 255, 0.28);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 32px 16px 64px;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
+      padding: 36px 16px 72px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 85% 10%, rgba(255, 122, 26, 0.14), transparent 36%),
+        radial-gradient(circle at 15% 20%, rgba(41, 232, 255, 0.14), transparent 40%),
+        linear-gradient(rgba(41, 232, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(41, 232, 255, 0.04) 1px, transparent 1px);
+      background-size: auto, auto, 28px 28px, 28px 28px;
       color: var(--text);
       line-height: 1.65;
     }
@@ -27,19 +36,27 @@
       margin: 0 auto;
     }
     section {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-left: 4px solid var(--cyan);
+      border-radius: 6px;
       padding: 24px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
     h1 {
       margin: 0 0 8px;
-      font-size: 1.6rem;
+      font-size: 1.65rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-shadow: 0 0 14px var(--cyan-glow);
     }
     h2 {
       margin: 0 0 14px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
       border-bottom: 1px solid var(--line);
       padding-bottom: 6px;
     }
@@ -54,16 +71,31 @@
     }
     .btn {
       display: inline-block;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
+      padding: 9px 15px;
+      border-radius: 4px;
+      background: var(--orange);
+      color: #070b14;
+      font-weight: 700;
       text-decoration: none;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      border: 1px solid var(--orange);
+      box-shadow: 0 0 12px var(--orange-glow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px var(--orange-glow);
     }
     .btn.sub {
-      background: #eef2f6;
-      color: var(--text);
+      background: rgba(41, 232, 255, 0.08);
+      color: var(--cyan);
+      font-weight: 600;
+      border: 1px solid rgba(41, 232, 255, 0.45);
+      box-shadow: none;
+    }
+    .btn.sub:hover {
+      background: rgba(41, 232, 255, 0.18);
+      box-shadow: 0 0 12px var(--cyan-glow);
     }
     ul.log-list {
       list-style: none;
@@ -71,17 +103,18 @@
       margin: 0;
     }
     ul.log-list li {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line);
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(143, 164, 196, 0.16);
     }
     ul.log-list li:last-child {
       border-bottom: none;
       padding-bottom: 0;
     }
     .meta {
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 0.84rem;
+      color: var(--orange);
       margin-right: 8px;
+      font-weight: 600;
     }
   </style>
 </head>
