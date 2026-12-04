@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — OverNorth45</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(13, 22, 40, 0.92);
+      --text: #e8f1ff;
+      --muted: #8fa4c4;
+      --line: rgba(41, 232, 255, 0.24);
+      --cyan: #29e8ff;
+      --orange: #ff7a1a;
+      --orange-glow: rgba(255, 122, 26, 0.35);
+      --cyan-glow: rgba(41, 232, 255, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 16px 72px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    a { color: var(--cyan); }
+    section {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--cyan);
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 1. 写真付きヒーローヘッダー */
+    .hero-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .hero-banner {
+      position: relative;
+      height: 230px;
+      background: #0b1324;
+      overflow: hidden;
+    }
+    .hero-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: brightness(0.82);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(7, 11, 20, 0.25) 0%,
+        rgba(7, 11, 20, 0.55) 60%,
+        rgba(13, 22, 40, 0.98) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 24px;
+    }
+    .back-link {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      text-decoration: none;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    .back-link:hover {
+      border-color: var(--cyan);
+      background: rgba(41, 232, 255, 0.16);
+    }
+    .hero-title-wrap h1 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-shadow: 0 0 14px var(--cyan-glow);
+    }
+    .hero-sub {
+      font-size: 0.88rem;
+      color: var(--orange);
+      font-weight: 700;
+    }
+    .hero-body {
+      padding: 18px 24px 24px;
+    }
+    .bio {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tag {
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      background: rgba(41, 232, 255, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+
+    /* 2. 時系列ログ風リスト（Travel & Cycling Log 統一スタイル） */
+    ul.log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    ul.log-list li {
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(143, 164, 196, 0.16);
+    }
+    ul.log-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .log-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+    }
+    .meta {
+      font-size: 0.84rem;
+      color: var(--orange);
+      font-weight: 600;
+    }
+    .date {
+      color: var(--muted);
+    }
+    .log-body {
+      color: var(--text);
+    }
+
+    /* 3. 写真サムネイル＆キャプション */
+    .log-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      margin: 0;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .photo-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-card figcaption {
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(41, 232, 255, 0.14);
+      line-height: 1.45;
+    }
+
+    /* ライトボックスモーダル */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 7, 14, 0.88);
+      backdrop-filter: blur(4px);
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: min(920px, 94vw);
+      max-height: 90vh;
+      background: var(--card);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 12px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+    .lightbox-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+    .lightbox-btn {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      color: var(--cyan);
+      background: rgba(41, 232, 255, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .lightbox-btn:hover {
+      background: rgba(41, 232, 255, 0.18);
+      border-color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 写真ヘッダー付きプロフィールエリア -->
+    <section class="hero-card">
+      <div class="hero-banner">
+        <!-- ▼ /photo/ フォルダに入れたヘッダー用画像ファイル名に合わせて書き換えてください -->
+        <img src="./photo/header.jpg" alt="ヘッダー写真" />
+        <div class="hero-overlay">
+          <a class="back-link" href="./index.html">← Portal &amp; Log に戻る</a>
+          <div class="hero-title-wrap">
+            <h1>OverNorth45 / 昆布醤油</h1>
+            <div class="hero-sub">Profile &amp; Chronological Log</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-body">
+        <p class="bio">
+          北海道・札幌拠点。自転車で長距離を走ったり、飛行機で遠くへ飛んだり、旅先の地図と写真をまとめて同人誌を作ったりしています。
+        </p>
+        <p class="bio" style="margin-bottom: 0;">
+          誰もいない遠いところで、寒さと雪に微笑んで暮らしたい。
+        </p>
+        <div class="tag-list">
+          <span class="tag">#ロード・グラベル</span>
+          <span class="tag">#飛行機・空港</span>
+          <span class="tag">#地図・地理</span>
+          <span class="tag">#写真・同人誌</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 時系列プロフィール・マイルストーンエリア -->
+    <section>
+      <h2>Timeline &amp; Milestones</h2>
+      <ul class="log-list">
+        <!-- 追加テンプレ
+        <li>
+          <div class="log-head">
+            <span class="meta">[カテゴリ]</span>
+            <span class="date">20YY-MM</span>
+          </div>
+          <div class="log-body">
+            <strong>見出し</strong> — ここに出来事やメモを書く。
+          </div>
+        </li>
+        -->
+        <li>
+          <div class="log-head">
+            <span class="meta">[展望]</span>
+            <span class="date">2027〜</span>
+          </div>
+          <div class="log-body">
+            <strong>北極圏・極地フィールドへの挑戦</strong> — 寒冷地や遠隔地でのフィールドワークと、ロングツーリングの計画を温め中。
+          </div>
+        </li>
+
+        <li>
+          <div class="log-head">
+            <span class="meta">[制作]</span>
+            <span class="date">2026-12</span>
+          </div>
+          <div class="log-body">
+            <strong>個人サイト「OverNorth45」公開</strong> — 活動のハブ兼、GPXルート集計・フライト・旅写真のアーカイブとして構築。
+          </div>
+        </li>
+
+        <li>
+          <div class="log-head">
+            <span class="meta">[同人・地図]</span>
+            <span class="date">2026-09</span>
+          </div>
+          <div class="log-body">
+            <strong>最果てケット初頒布</strong> — 礼文町を題材にした自作ハザードマップ解説本『旅行先を決めたらハザードマップを描こう-北海道礼文郡礼文町編-』を頒布。
+          </div>
+          <div class="log-photos">
+            <figure class="photo-card">
+              <img src="./photo/2026-09-09_12-34-27_539.jpeg" alt="宗谷岬での一枚" loading="lazy" />
+              <figcaption>最果て方面への遠征記録から。北へ向かうほど心が落ち着く。</figcaption>
+            </figure>
+          </div>
+        </li>
+
+        <li>
+          <div class="log-head">
+            <span class="meta">[自転車]</span>
+            <span class="date">現在</span>
+          </div>
+          <div class="log-body">
+            <strong>愛車・装備メモ</strong> — ロード＆グラベル（FELT BROAM 30 ほか）で道内150〜200kmクラスのツーリングや冬道仕様のカスタムを楽しむ。
+          </div>
+        </li>
+
+        <li>
+          <div class="log-head">
+            <span class="meta">[拠点]</span>
+            <span class="date">2002〜</span>
+          </div>
+          <div class="log-body">
+            <strong>バックグラウンド</strong> — 札幌在住。防災・地域地理を学びつつ、実際の移動と土地の空気を自分の足とカメラで記録中。
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ライトボックスモーダル -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-footer">
+        <span id="lightbox-caption"></span>
+        <button id="lightbox-close" class="lightbox-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.photo-card');
+      if (card) {
+        const img = card.querySelector('img');
+        const cap = card.querySelector('figcaption');
+        if (img) {
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt || '';
+          lightboxCaption.textContent = cap ? cap.textContent : (img.alt || '');
+          lightbox.classList.add('open');
+          lightbox.setAttribute('aria-hidden', 'false');
+        }
+        return;
+      }
+      if (e.target === lightbox || e.target === lightboxClose) {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxImg.src = '';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxImg.src = '';
+      }
+    });
+  </script>
+</body>
+</html>
