@@ -85,7 +85,8 @@
     }
     .route-item:first-child { border-top: none; }
     .route-item.active {
-      background: rgba(255, 122, 26, 0.1);
+      background: rgba(255, 122, 26, 0.12);
+      border: 1px solid rgba(255, 122, 26, 0.45);
       padding: 14px;
       border-radius: 4px;
     }
@@ -117,6 +118,7 @@
     .route-actions {
       margin-top: 8px;
       display: flex;
+      flex-wrap: wrap;
       gap: 12px;
       font-size: 0.84rem;
     }
@@ -142,11 +144,11 @@
       <h2>Total &amp; Routes</h2>
       <div class="stats">
         <div class="stat-box">
-          <span class="stat-label">Total Distance</span>
+          <span class="stat-label" id="dist-label">Total Distance</span>
           <span class="stat-val" id="total-dist">-- km</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Total Elevation Gain</span>
+          <span class="stat-label" id="gain-label">Total Elevation Gain</span>
           <span class="stat-val" id="total-gain">-- m</span>
         </div>
         <div class="stat-box">
@@ -166,9 +168,8 @@
        1. リポジトリの gpx/ フォルダに「YYMMDD + 2桁番号.gpx」をアップする
           例: gpx/26100202.gpx
        2. 下の ROUTES に「'YYMMDDNN': { ... }」のブロックをカンマ区切りで追記する
-          ※ここに書いた全ルートの距離・獲得標高が自動で合計される
-       3. index.html からは ./cycling.html（全体）または
-          ./cycling.html?route=YYMMDDNN（特定ルート強調）でリンクできる
+       3. index.html からは ./cycling.html（全ルート）または
+          ./cycling.html?route=YYMMDDNN（対象ルートのみ強調表示）でリンクできる
        ========================================================================= */
     const ROUTES = {
       '26100201': {
@@ -195,8 +196,12 @@
 
     const params = new URLSearchParams(window.location.search);
     const focusRouteId = params.get('route');
+    const hasFocus = Boolean(focusRouteId && ROUTES[focusRouteId]);
 
-    const map = L.map('map').setView([43.06, 141.35], 9);
+    const map = L.map('map', {
+      renderer: L.canvas()
+    }).setView([43.06, 141.35], 9);
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; OpenStreetMap contributors'
@@ -212,6 +217,21 @@
         Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
         Math.sin(dLon / 2) * Math.sin(dLon / 2);
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function simplifyLatLngs(latLngs, maxPoints = 3000) {
+      if (latLngs.length <= maxPoints) return latLngs;
+      const step = Math.ceil(latLngs.length / maxPoints);
+      const sampled = [];
+      for (let i = 0; i < latLngs.length; i += step) {
+        sampled.push(latLngs[i]);
+      }
+      const last = latLngs[latLngs.length - 1];
+      const prev = sampled[sampled.length - 1];
+      if (prev[0] !== last[0] || prev[1] !== last[1]) {
+        sampled.push(last);
+      }
+      return sampled;
     }
 
     function parseGpxXml(xmlText) {
@@ -247,9 +267,9 @@
         prevLat = lat;
         prevLon = lon;
 
-        const eleNode = pt.querySelector('ele');
-        if (eleNode && eleNode.textContent !== '') {
-          const ele = parseFloat(eleNode.textContent);
+        const eleNodes = pt.getElementsByTagName('ele');
+        if (eleNodes.length > 0 && eleNodes[0].textContent.trim() !== '') {
+          const ele = parseFloat(eleNodes[0].textContent.trim());
           if (!Number.isNaN(ele)) {
             if (prevEle !== null && ele > prevEle) {
               elevationGain += ele - prevEle;
@@ -264,14 +284,16 @@
 
     async function loadAllRoutes() {
       const entries = Object.entries(ROUTES);
-      document.getElementById('route-count').textContent = `${entries.length}`;
+      document.getElementById('route-count').textContent = hasFocus ? '1' : `${entries.length}`;
 
-      if (focusRouteId && ROUTES[focusRouteId]) {
+      if (hasFocus) {
         const target = ROUTES[focusRouteId];
         document.getElementById('page-title').textContent =
           target.date ? `${target.date} — ${target.title}` : target.title;
         document.getElementById('page-subtitle').textContent =
-          `Selected Route: ${focusRouteId}（全体合計ログも下に表示中）`;
+          `対象ルートのみ表示中（ID: ${focusRouteId}）`;
+        document.getElementById('dist-label').textContent = 'Route Distance';
+        document.getElementById('gain-label').textContent = 'Route Elevation Gain';
       }
 
       let sumMeters = 0;
@@ -281,7 +303,11 @@
       const listEl = document.getElementById('route-list');
 
       for (const [id, route] of entries) {
-        const isFocused = focusRouteId === id;
+        const isFocused = hasFocus && focusRouteId === id;
+
+        // 対象ルート指定時は、それ以外のGPXは地図にも一覧にも出さない
+        if (hasFocus && !isFocused) continue;
+
         const li = document.createElement('li');
         li.className = 'route-item' + (isFocused ? ' active' : '');
 
@@ -305,21 +331,28 @@
           distText = `${(totalMeters / 1000).toFixed(1)} km`;
           gainText = `${Math.round(elevationGain)} m`;
 
-          // 選択中ルートや単一時は赤（#ff0000）、その他はシアン（#29e8ff）で重ね描き
-          const lineColor = (isFocused || !focusRouteId) ? '#ff0000' : '#29e8ff';
-          const polyline = L.polyline(latLngs, {
+          const drawLatLngs = simplifyLatLngs(latLngs, 3000);
+          const lineColor = isFocused ? '#ff7a1a' : '#29e8ff';
+          const polyline = L.polyline(drawLatLngs, {
             color: lineColor,
             weight: isFocused ? 5 : 3.5,
-            opacity: isFocused ? 0.95 : 0.75
+            opacity: isFocused ? 0.95 : 0.8
           })
-            .bindPopup(`${route.date || ''} ${route.title}<br>${distText} / +${gainText}`)
+            .bindPopup(`<strong>${route.date || ''} ${route.title}</strong><br>${distText} / +${gainText}`)
             .addTo(map);
+
+          if (isFocused || entries.length === 1) {
+            L.circleMarker(latLngs[0], { radius: 5, color: '#29e8ff', fillOpacity: 1 })
+              .addTo(map).bindPopup('START');
+            L.circleMarker(latLngs[latLngs.length - 1], { radius: 5, color: '#ff7a1a', fillOpacity: 1 })
+              .addTo(map).bindPopup('GOAL');
+          }
 
           const b = polyline.getBounds();
           allBounds.push(b);
           if (isFocused) focusedBounds = b;
         } catch (err) {
-          statusNote = `（GPX読込エラー: ${err.message}）`;
+          statusNote = `<span style="color: #ff9e64;">（GPX読込エラー: ${err.message}）</span>`;
           console.error(id, err);
         }
 
@@ -331,8 +364,9 @@
           <div class="route-metrics">Distance: ${distText} / Elevation Gain: ${gainText} ${statusNote}</div>
           ${route.note ? `<div class="route-note">${route.note}</div>` : ''}
           <div class="route-actions">
-            <a href="./cycling.html?route=${encodeURIComponent(id)}">このルートを強調表示</a>
-            ${focusRouteId ? '<a href="./cycling.html">全ルート表示に戻す</a>' : ''}
+            ${!hasFocus ? `<a href="./cycling.html?route=${encodeURIComponent(id)}">このルートを強調表示</a>` : ''}
+            <a href="${encodedUrl}" download="${route.gpxFile}">GPXダウンロード</a>
+            ${hasFocus ? '<a href="./cycling.html">全ルート表示に戻す</a>' : ''}
           </div>
         `;
         listEl.appendChild(li);
@@ -344,9 +378,14 @@
       if (focusedBounds) {
         map.fitBounds(focusedBounds, { padding: [24, 24] });
       } else if (allBounds.length > 0) {
-        const merged = allBounds.reduce((acc, b) => acc.extend(b), L.latLngBounds(allBounds[0].getSouthWest(), allBounds[0].getNorthEast()));
+        const merged = allBounds.reduce(
+          (acc, b) => acc.extend(b),
+          L.latLngBounds(allBounds[0].getSouthWest(), allBounds[0].getNorthEast())
+        );
         map.fitBounds(merged, { padding: [24, 24] });
       }
+
+      setTimeout(() => map.invalidateSize(), 100);
     }
 
     loadAllRoutes();
