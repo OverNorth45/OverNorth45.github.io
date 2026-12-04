@@ -48,6 +48,37 @@
       border-radius: 4px;
       border: 1px solid var(--line);
     }
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: rgba(7, 11, 20, 0.7);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+    .tab-btn.active {
+      color: var(--bg);
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
     .ranking-list, .flight-list {
       list-style: none;
       padding: 0;
@@ -110,13 +141,18 @@
     </section>
 
     <section>
-      <h2>Route Ranking</h2>
-      <ul id="ranking-list" class="ranking-list"></ul>
-    </section>
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="flights">Flights</button>
+        <button type="button" class="tab-btn" data-tab="ranking">Route Ranking</button>
+      </div>
 
-    <section>
-      <h2>Flights</h2>
-      <ul id="flight-list" class="flight-list"></ul>
+      <div id="panel-flights" class="tab-panel active">
+        <ul id="flight-list" class="flight-list"></ul>
+      </div>
+
+      <div id="panel-ranking" class="tab-panel">
+        <ul id="ranking-list" class="ranking-list"></ul>
+      </div>
     </section>
   </div>
 
@@ -200,8 +236,32 @@
     const params = new URLSearchParams(window.location.search);
     const focusId = params.get('id');
 
+    // 新しい順（日付降順、同日は出発時刻降順）に並べた配列を作成
+    const sortedFlights = [...FLIGHTS].sort((a, b) => {
+      const keyA = `${a.date} ${a.depTime || '0000'}`;
+      const keyB = `${b.date} ${b.depTime || '0000'}`;
+      return keyB.localeCompare(keyA);
+    });
+
     document.getElementById('flight-summary').textContent =
       `Total: ${FLIGHTS.length} flights`;
+
+    // タブ切り替え処理
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = {
+      flights: document.getElementById('panel-flights'),
+      ranking: document.getElementById('panel-ranking')
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.tab;
+        tabButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+          panel.classList.toggle('active', key === targetTab);
+        });
+      });
+    });
 
     // 1. 路線ごとの搭乗回数ランキング
     const routeCounts = {};
@@ -219,11 +279,11 @@
       rankingEl.appendChild(li);
     });
 
-    // 2. 搭乗一覧の描画
+    // 2. 搭乗一覧の描画（新しい順）
     const listEl = document.getElementById('flight-list');
     let targetEl = null;
 
-    FLIGHTS.forEach((f) => {
+    sortedFlights.forEach((f) => {
       const isMatch = Boolean(focusId && focusId === f.id);
       const timeStr = (f.depTime || f.arrTime)
         ? `${f.depTime || '--:--'} - ${f.arrTime || '--:--'}`
