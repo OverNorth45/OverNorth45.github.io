@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flight Log — OverNorth45</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(13, 22, 40, 0.92);
+      --text: #e8f1ff;
+      --muted: #8fa4c4;
+      --line: rgba(41, 232, 255, 0.24);
+      --cyan: #29e8ff;
+      --orange: #ff7a1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--cyan);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    a { color: var(--cyan); }
+    .flight-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+    }
+    .flight-item {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    .flight-item:first-child {
+      border-top: none;
+    }
+    .flight-route {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .flight-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .flight-note {
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section>
+      <div><a href="./index.html">← Top / Hubへ戻る</a></div>
+      <h1 style="margin: 10px 0 4px; font-size: 1.4rem;">Flight Log</h1>
+      <div id="flight-summary" style="color: var(--muted); font-size: 0.9rem;"></div>
+      <ul id="flight-list" class="flight-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    // ここに搭乗記録を1ブロックずつ追記していくだけで増やせます
+    const FLIGHTS = [
+      {
+        date: '2026-10-02',
+        from: 'CTS',
+        to: 'HND',
+        carrier: 'ANA',
+        aircraft: 'B737-800',
+        note: '窓側席で離着陸の景色を記録。'
+      }
+    ];
+
+    const listEl = document.getElementById('flight-list');
+    const summaryEl = document.getElementById('flight-summary');
+
+    summaryEl.textContent = `Total Flights: ${FLIGHTS.length} legs`;
+
+    FLIGHTS.forEach((f) => {
+      const li = document.createElement('li');
+      li.className = 'flight-item';
+
+      const metaParts = [f.date, f.carrier, f.aircraft].filter(Boolean).join(' / ');
+      li.innerHTML = `
+        <div class="flight-route">${f.from} → ${f.to}</div>
+        <div class="flight-meta">${metaParts}</div>
+        ${f.note ? `<div class="flight-note">${f.note}</div>` : ''}
+      `;
+      listEl.appendChild(li);
+    });
+  </script>
+</body>
+</html>
