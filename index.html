@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #070b14;
-      --card: rgba(13, 22, 40, 0.92);
+      --card: rgba(13, 22, 40, 0.94);
       --text: #e8f1ff;
       --muted: #8fa4c4;
       --line: rgba(41, 232, 255, 0.24);
@@ -18,12 +18,27 @@
     }
     * { box-sizing: border-box; }
     body {
+      position: relative;
       margin: 0;
       padding: 36px 16px 72px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.65;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(7, 11, 20, 0.72), rgba(7, 11, 20, 0.86)),
+        url('./photo/D85_4131.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
     }
     .container {
       max-width: 720px;
