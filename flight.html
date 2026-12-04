@@ -122,27 +122,79 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // 使う空港の座標を必要に応じて追記する
     const AIRPORTS = {
       CTS: [42.7752, 141.6924],
       HND: [35.5494, 139.7798],
-      ITM: [34.7855, 135.4382],
-      KIX: [34.4320, 135.2304],
-      FUK: [33.5859, 130.4511],
+      WKJ: [45.4042, 141.8008],
       OKA: [26.1958, 127.6459],
-      TPE: [25.0777, 121.2325]
+      SHB: [43.5775, 144.9600],
+      MYJ: [33.8272, 132.6997],
+      OIT: [33.4794, 131.7372],
+      FUK: [33.5859, 130.4511],
+      RIS: [45.2422, 141.1864],
+      FSZ: [34.7961, 138.1894],
+      ISG: [24.3964, 124.2450],
+      KCZ: [33.5461, 133.6694],
+      MBE: [44.0419, 143.5464],
+      SDJ: [38.1397, 140.9197],
+      MMB: [43.8806, 144.1644]
     };
 
-    // 着発（from/to）、便名（flightNo）、日付（date）を1ブロックずつ追記する
     const FLIGHTS = [
-      {
-        id: '261002-nh074',
-        date: '2026-10-02',
-        from: 'CTS',
-        to: 'HND',
-        flightNo: 'NH074',
-        note: '旅行ログと紐づけるサンプル記録。'
-      }
+      { id: '260104-hnd-cts', date: '2026-01-04', from: 'HND', depTime: '', to: 'CTS', arrTime: '', flightNo: '', note: '' },
+      { id: '260225-cts-wkj', date: '2026-02-25', from: 'CTS', depTime: '', to: 'WKJ', arrTime: '', flightNo: '', note: '' },
+      { id: '260225-wkj-hnd', date: '2026-02-25', from: 'WKJ', depTime: '', to: 'HND', arrTime: '', flightNo: '', note: '' },
+      { id: '260225-hnd-oka', date: '2026-02-25', from: 'HND', depTime: '', to: 'OKA', arrTime: '', flightNo: '', note: '' },
+      { id: '260301-oka-hnd', date: '2026-03-01', from: 'OKA', depTime: '', to: 'HND', arrTime: '', flightNo: '', note: '' },
+      { id: '260301-hnd-cts', date: '2026-03-01', from: 'HND', depTime: '', to: 'CTS', arrTime: '', flightNo: '', note: '' },
+      { id: '260317-shb-cts', date: '2026-03-17', from: 'SHB', depTime: '', to: 'CTS', arrTime: '', flightNo: '', note: '' },
+      { id: '260317-cts-hnd', date: '2026-03-17', from: 'CTS', depTime: '', to: 'HND', arrTime: '', flightNo: '', note: '' },
+      { id: '260323-hnd-cts', date: '2026-03-23', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: '', note: '' },
+      { id: '260410-cts-hnd', date: '2026-04-10', from: 'CTS', depTime: '1030', to: 'HND', arrTime: '1210', flightNo: '', note: '' },
+      { id: '260413-hnd-cts', date: '2026-04-13', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: '', note: '' },
+      { id: '260428-cts-hnd', date: '2026-04-28', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2305', flightNo: '', note: '' },
+      { id: '260430-hnd-myj', date: '2026-04-30', from: 'HND', depTime: '0715', to: 'MYJ', arrTime: '0845', flightNo: '', note: '' },
+      { id: '260501-nh796', date: '2026-05-01', from: 'OIT', depTime: '', to: 'HND', arrTime: '', flightNo: 'NH796', note: '' },
+      { id: '260502-fuk-hnd', date: '2026-05-02', from: 'FUK', depTime: '1710', to: 'HND', arrTime: '1900', flightNo: '', note: '' },
+      { id: '260511-hnd-cts', date: '2026-05-11', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: '', note: '' },
+      { id: '260611-cts-hnd', date: '2026-06-11', from: 'CTS', depTime: '2030', to: 'HND', arrTime: '2210', flightNo: '', note: '' },
+      { id: '260612-nh473', date: '2026-06-12', from: 'HND', depTime: '1305', to: 'OKA', arrTime: '1545', flightNo: 'NH473', note: '' },
+      { id: '260612-nh474', date: '2026-06-12', from: 'OKA', depTime: '1815', to: 'HND', arrTime: '2040', flightNo: 'NH474', note: '' },
+      { id: '260613-nh467', date: '2026-06-13', from: 'HND', depTime: '0815', to: 'OKA', arrTime: '1055', flightNo: 'NH467', note: '' },
+      { id: '260613-nh464', date: '2026-06-13', from: 'OKA', depTime: '1155', to: 'HND', arrTime: '1430', flightNo: 'NH464', note: '' },
+      { id: '260613-nh1097', date: '2026-06-13', from: 'HND', depTime: '1650', to: 'OKA', arrTime: '1930', flightNo: 'NH1097', note: '' },
+      { id: '260613-nh2426', date: '2026-06-13', from: 'OKA', depTime: '2025', to: 'HND', arrTime: '2250', flightNo: 'NH2426', note: '' },
+      { id: '260614-nh461', date: '2026-06-14', from: 'HND', depTime: '0625', to: 'OKA', arrTime: '0905', flightNo: 'NH461', note: '' },
+      { id: '260614-nh994', date: '2026-06-14', from: 'OKA', depTime: '1020', to: 'HND', arrTime: '1245', flightNo: 'NH994', note: '' },
+      { id: '260614-nh475', date: '2026-06-14', from: 'HND', depTime: '1445', to: 'OKA', arrTime: '1725', flightNo: 'NH475', note: '' },
+      { id: '260614-nh1098', date: '2026-06-14', from: 'OKA', depTime: '2040', to: 'HND', arrTime: '2300', flightNo: 'NH1098', note: '' },
+      { id: '260615-nh461', date: '2026-06-15', from: 'HND', depTime: '0625', to: 'OKA', arrTime: '0905', flightNo: 'NH461', note: '' },
+      { id: '260615-nh994', date: '2026-06-15', from: 'OKA', depTime: '1020', to: 'HND', arrTime: '1245', flightNo: 'NH994', note: '' },
+      { id: '260615-nh475', date: '2026-06-15', from: 'HND', depTime: '1445', to: 'OKA', arrTime: '1725', flightNo: 'NH475', note: '' },
+      { id: '260615-nh1096', date: '2026-06-15', from: 'OKA', depTime: '1945', to: 'HND', arrTime: '2210', flightNo: 'NH1096', note: '' },
+      { id: '260616-nh987', date: '2026-06-16', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: '' },
+      { id: '260618-nh4930', date: '2026-06-18', from: 'RIS', depTime: '1405', to: 'HND', arrTime: '1455', flightNo: 'NH4930', note: '' },
+      { id: '260722-nh1262', date: '2026-07-22', from: 'CTS', depTime: '1005', to: 'FSZ', arrTime: '1155', flightNo: 'NH1262', note: '' },
+      { id: '260722-nh1263', date: '2026-07-22', from: 'FSZ', depTime: '1240', to: 'OKA', arrTime: '1505', flightNo: 'NH1263', note: '' },
+      { id: '260722-nh1777', date: '2026-07-22', from: 'OKA', depTime: '1615', to: 'ISG', arrTime: '1715', flightNo: 'NH1777', note: '' },
+      { id: '260722-nh2450', date: '2026-07-22', from: 'ISG', depTime: '1845', to: 'OKA', arrTime: '1945', flightNo: 'NH2450', note: '' },
+      { id: '260722-nh478', date: '2026-07-22', from: 'OKA', depTime: '2040', to: 'HND', arrTime: '2310', flightNo: 'NH478', note: '' },
+      { id: '260723-nh987', date: '2026-07-23', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: '' },
+      { id: '260806-nh52', date: '2026-08-06', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1005', flightNo: 'NH52', note: '' },
+      { id: '260818-nh563', date: '2026-08-18', from: 'HND', depTime: '1110', to: 'KCZ', arrTime: '1235', flightNo: 'NH563', note: '' },
+      { id: '260821-nh4731', date: '2026-08-21', from: 'HND', depTime: '1750', to: 'CTS', arrTime: '1920', flightNo: 'NH4731', note: '' },
+      { id: '260831-nh77', date: '2026-08-31', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH77', note: '' },
+      { id: '260911-nh376', date: '2026-09-11', from: 'MBE', depTime: '1300', to: 'HND', arrTime: '1450', flightNo: 'NH376', note: '' },
+      { id: '260917-nh987', date: '2026-09-17', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: '' },
+      { id: '260921-nh574', date: '2026-09-21', from: 'WKJ', depTime: '1550', to: 'HND', arrTime: '1750', flightNo: 'NH574', note: '' },
+      { id: '260924-nh987', date: '2026-09-24', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: '' },
+      { id: '260926-nh4800', date: '2026-09-26', from: 'CTS', depTime: '0750', to: 'SDJ', arrTime: '0900', flightNo: 'NH4800', note: '' },
+      { id: '260930-nh4930', date: '2026-09-30', from: 'RIS', depTime: '1405', to: 'CTS', arrTime: '1455', flightNo: 'NH4930', note: '' },
+      { id: '261002-nh4744', date: '2026-10-02', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2300', flightNo: 'NH4744', note: '' },
+      { id: '261006-nh51', date: '2026-10-06', from: 'HND', depTime: '0700', to: 'CTS', arrTime: '0830', flightNo: 'NH51', note: '' },
+      { id: '261130-nh4868', date: '2026-11-30', from: 'MMB', depTime: '2000', to: 'CTS', arrTime: '2050', flightNo: 'NH4868', note: '' },
+      { id: '261130-nh988', date: '2026-11-30', from: 'CTS', depTime: '2145', to: 'HND', arrTime: '2330', flightNo: 'NH988', note: '' },
+      { id: '261207-nh77', date: '2026-12-07', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH77', note: '' }
     ];
 
     const params = new URLSearchParams(window.location.search);
@@ -151,7 +203,7 @@
     document.getElementById('flight-summary').textContent =
       `Total: ${FLIGHTS.length} flights`;
 
-    // 1. 路線ごとの搭乗回数ランキング（方向区別なし/ありは好みに応じて調整可能）
+    // 1. 路線ごとの搭乗回数ランキング
     const routeCounts = {};
     FLIGHTS.forEach((f) => {
       const key = `${f.from} → ${f.to}`;
@@ -169,19 +221,32 @@
 
     // 2. 搭乗一覧の描画
     const listEl = document.getElementById('flight-list');
+    let targetEl = null;
+
     FLIGHTS.forEach((f) => {
+      const isMatch = Boolean(focusId && focusId === f.id);
+      const timeStr = (f.depTime || f.arrTime)
+        ? `${f.depTime || '--:--'} - ${f.arrTime || '--:--'}`
+        : '';
+      const metaText = [f.date, timeStr].filter(Boolean).join(' / ');
+
       const li = document.createElement('li');
-      li.className = 'flight-item' + (focusId && focusId === f.id ? ' highlight' : '');
+      li.className = 'flight-item' + (isMatch ? ' highlight' : '');
       li.innerHTML = `
         <div class="flight-head">
           <span class="flight-route">${f.from} → ${f.to}</span>
-          <span class="flight-no">${f.flightNo}</span>
-          <span class="flight-meta">${f.date}</span>
+          ${f.flightNo ? `<span class="flight-no">${f.flightNo}</span>` : ''}
+          <span class="flight-meta">${metaText}</span>
         </div>
         ${f.note ? `<div class="flight-note">${f.note}</div>` : ''}
       `;
       listEl.appendChild(li);
+      if (isMatch && !targetEl) targetEl = li;
     });
+
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
     // 3. 地図上に空港間を結ぶ線を描画
     const map = L.map('map').setView([36.5, 137.5], 5);
@@ -198,12 +263,13 @@
 
       boundsPoints.push(p1, p2);
 
+      const label = [f.date, f.flightNo].filter(Boolean).join(' / ');
       L.polyline([p1, p2], {
         color: '#29e8ff',
         weight: 3,
         opacity: 0.85
       })
-        .bindPopup(`${f.date} / ${f.flightNo}<br>${f.from} → ${f.to}`)
+        .bindPopup(`${label ? label + '<br>' : ''}${f.from} → ${f.to}`)
         .addTo(map);
 
       L.circleMarker(p1, { radius: 5, color: '#ff7a1a', fillOpacity: 1 })
