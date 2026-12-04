@@ -50,9 +50,12 @@
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
     }
     .stat-box {
       background: rgba(7, 11, 20, 0.65);
@@ -62,19 +65,60 @@
     }
     .stat-label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
     .stat-val {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: var(--orange);
       margin-top: 2px;
     }
-    #route-note {
+    .route-list {
+      list-style: none;
+      padding: 0;
       margin: 0;
+    }
+    .route-item {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    .route-item:first-child { border-top: none; }
+    .route-item.active {
+      background: rgba(255, 122, 26, 0.1);
+      padding: 14px;
+      border-radius: 4px;
+    }
+    .route-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .route-title {
+      font-weight: 700;
+      color: var(--orange);
+      font-size: 1.02rem;
+    }
+    .route-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .route-metrics {
+      margin-top: 4px;
+      font-size: 0.88rem;
+      color: var(--cyan);
+    }
+    .route-note {
+      margin-top: 6px;
       font-size: 0.92rem;
-      color: var(--text);
+    }
+    .route-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 12px;
+      font-size: 0.84rem;
     }
   </style>
 </head>
@@ -83,8 +127,8 @@
     <!-- 1. タイトルブロック -->
     <section>
       <div><a href="./index.html">← Top / Hubへ戻る</a></div>
-      <h1 id="track-title" style="margin: 10px 0 4px; font-size: 1.4rem;">GPX Route Log</h1>
-      <div id="route-meta" style="color: var(--muted); font-size: 0.9rem;">読み込み中...</div>
+      <h1 id="page-title" style="margin: 10px 0 4px; font-size: 1.4rem;">Cycling Log</h1>
+      <div id="page-subtitle" style="color: var(--muted); font-size: 0.9rem;">GPXルート集計＆ログ</div>
     </section>
 
     <!-- 2. 地図ブロック -->
@@ -93,33 +137,38 @@
       <div id="map"></div>
     </section>
 
-    <!-- 3. データブロック -->
+    <!-- 3. データブロック（合計サマリー + ルート一覧） -->
     <section>
-      <h2>Route Data</h2>
+      <h2>Total &amp; Routes</h2>
       <div class="stats">
         <div class="stat-box">
-          <span class="stat-label">Distance</span>
-          <span class="stat-val" id="dist">-- km</span>
+          <span class="stat-label">Total Distance</span>
+          <span class="stat-val" id="total-dist">-- km</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Elevation Gain</span>
-          <span class="stat-val" id="gain">-- m</span>
+          <span class="stat-label">Total Elevation Gain</span>
+          <span class="stat-val" id="total-gain">-- m</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Routes</span>
+          <span class="stat-val" id="route-count">0</span>
         </div>
       </div>
-      <p id="route-note"></p>
+
+      <ul id="route-list" class="route-list"></ul>
     </section>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     /* =========================================================================
-       【新しいGPXルートを追加するときの手順】
+       【GPXルートを追加するときの手順】
        1. リポジトリの gpx/ フォルダに「YYMMDD + 2桁番号.gpx」をアップする
           例: gpx/26100202.gpx
        2. 下の ROUTES に「'YYMMDDNN': { ... }」のブロックをカンマ区切りで追記する
-          ※キー名（'26100202'）と gpxFile（'26100202.gpx'）を揃えると管理しやすい
-       3. index.html 側に ./cycling.html?route=YYMMDDNN へのリンクを追加する
-          例: <a href="./cycling.html?route=26100202">ルート名</a>
+          ※ここに書いた全ルートの距離・獲得標高が自動で合計される
+       3. index.html からは ./cycling.html（全体）または
+          ./cycling.html?route=YYMMDDNN（特定ルート強調）でリンクできる
        ========================================================================= */
     const ROUTES = {
       '26100201': {
@@ -128,7 +177,7 @@
         gpxFile: '26100201.gpx',
         note: '夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。'
       }
-      // ▼ ここに新しいルートを追記する（直前の } の後ろにカンマ , を忘れずに）
+      // ▼ 新しいルートを追記する例（直前の } の後ろにカンマ , を忘れずに）
       // ,
       // '26100202': {
       //   title: 'ここにルート名を書く',
@@ -139,17 +188,7 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    const routeKey = params.get('route');
-    const matchedKey = ROUTES[routeKey] ? routeKey : Object.keys(ROUTES)[0];
-    const current = ROUTES[matchedKey];
-
-    const titleEl = document.getElementById('track-title');
-    const metaEl = document.getElementById('route-meta');
-    const noteEl = document.getElementById('route-note');
-
-    titleEl.textContent = current.date ? `${current.date} — ${current.title}` : current.title;
-    if (metaEl) metaEl.textContent = `Route ID: ${matchedKey} / File: ${current.gpxFile}`;
-    if (noteEl) noteEl.textContent = current.note || '';
+    const focusRouteId = params.get('route');
 
     const map = L.map('map').setView([43.06, 141.35], 9);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -217,37 +256,94 @@
       return { latLngs, totalMeters, elevationGain };
     }
 
-    const encodedUrl = `./gpx/${encodeURIComponent(current.gpxFile)}`;
+    async function loadAllRoutes() {
+      const entries = Object.entries(ROUTES);
+      document.getElementById('route-count').textContent = `${entries.length}`;
 
-    fetch(encodedUrl)
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+      if (focusRouteId && ROUTES[focusRouteId]) {
+        const target = ROUTES[focusRouteId];
+        document.getElementById('page-title').textContent =
+          target.date ? `${target.date} — ${target.title}` : target.title;
+        document.getElementById('page-subtitle').textContent =
+          `Selected Route: ${focusRouteId}（全体合計ログも下に表示中）`;
+      }
+
+      let sumMeters = 0;
+      let sumGain = 0;
+      const allBounds = [];
+      let focusedBounds = null;
+      const listEl = document.getElementById('route-list');
+
+      for (const [id, route] of entries) {
+        const isFocused = focusRouteId === id;
+        const li = document.createElement('li');
+        li.className = 'route-item' + (isFocused ? ' active' : '');
+
+        const encodedUrl = `./gpx/${encodeURIComponent(route.gpxFile)}`;
+        let distText = '-- km';
+        let gainText = '-- m';
+        let statusNote = '';
+
+        try {
+          const res = await fetch(encodedUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const xmlText = await res.text();
+          const { latLngs, totalMeters, elevationGain } = parseGpxXml(xmlText);
+
+          if (latLngs.length === 0) {
+            throw new Error('座標データなし');
+          }
+
+          sumMeters += totalMeters;
+          sumGain += elevationGain;
+          distText = `${(totalMeters / 1000).toFixed(1)} km`;
+          gainText = `${Math.round(elevationGain)} m`;
+
+          // 選択中ルートや単一時は赤（#ff0000）、その他はシアン（#29e8ff）で重ね描き
+          const lineColor = (isFocused || !focusRouteId) ? '#ff0000' : '#29e8ff';
+          const polyline = L.polyline(latLngs, {
+            color: lineColor,
+            weight: isFocused ? 5 : 3.5,
+            opacity: isFocused ? 0.95 : 0.75
+          })
+            .bindPopup(`${route.date || ''} ${route.title}<br>${distText} / +${gainText}`)
+            .addTo(map);
+
+          const b = polyline.getBounds();
+          allBounds.push(b);
+          if (isFocused) focusedBounds = b;
+        } catch (err) {
+          statusNote = `（GPX読込エラー: ${err.message}）`;
+          console.error(id, err);
         }
-        return res.text();
-      })
-      .then((xmlText) => {
-        const { latLngs, totalMeters, elevationGain } = parseGpxXml(xmlText);
-        if (latLngs.length === 0) {
-          throw new Error('ルート座標（trkpt/rtept）が見つかりませんでした');
-        }
 
-        // 経路の色を変えたいときは下の color を '#ff0000'（赤）や '#0000ff'（青）に変更
-        const polyline = L.polyline(latLngs, {
-          color: '#ff0000',
-          weight: 4,
-          opacity: 0.9
-        }).addTo(map);
+        li.innerHTML = `
+          <div class="route-head">
+            <span class="route-title">${route.title}</span>
+            <span class="route-meta">${route.date || ''} / ID: ${id}</span>
+          </div>
+          <div class="route-metrics">Distance: ${distText} / Elevation Gain: ${gainText} ${statusNote}</div>
+          ${route.note ? `<div class="route-note">${route.note}</div>` : ''}
+          <div class="route-actions">
+            <a href="./cycling.html?route=${encodeURIComponent(id)}">このルートを強調表示</a>
+            ${focusRouteId ? '<a href="./cycling.html">全ルート表示に戻す</a>' : ''}
+          </div>
+        `;
+        listEl.appendChild(li);
+      }
 
-        map.fitBounds(polyline.getBounds(), { padding: [20, 20] });
+      document.getElementById('total-dist').textContent = `${(sumMeters / 1000).toFixed(1)} km`;
+      document.getElementById('total-gain').textContent = `${Math.round(sumGain)} m`;
 
-        document.getElementById('dist').textContent = `${(totalMeters / 1000).toFixed(1)} km`;
-        document.getElementById('gain').textContent = `${Math.round(elevationGain)} m`;
-      })
-      .catch((err) => {
-        titleEl.textContent = `${current.title}（${err.message}）`;
-        console.error(err);
-      });
+      if (focusedBounds) {
+        map.fitBounds(focusedBounds, { padding: [24, 24] });
+      } else if (allBounds.length > 0) {
+        const merged = allBounds.reduce((acc, b) => acc.extend(b), L.latLngBounds(allBounds[0].getSouthWest(), allBounds[0].getNorthEast()));
+        map.fitBounds(merged, { padding: [24, 24] });
+      }
+    }
+
+    loadAllRoutes();
   </script>
 </body>
 </html>
