@@ -324,6 +324,10 @@
           console.error(id, err);
         }
 
+        const actionHtml = !hasFocus
+          ? `<div class="route-actions"><a href="./cycling.html?route=${encodeURIComponent(id)}">このルートを強調表示</a></div>`
+          : `<div class="route-actions"><a href="./cycling.html">全ルート表示に戻す</a></div>`;
+
         li.innerHTML = `
           <div class="route-head">
             <span class="route-title">${route.title}</span>
@@ -331,11 +335,7 @@
           </div>
           <div class="route-metrics">Distance: ${distText} / Elevation Gain: ${gainText} ${statusNote}</div>
           ${route.note ? `<div class="route-note">${route.note}</div>` : ''}
-          <div class="route-actions">
-            ${!hasFocus ? `<a href="./cycling.html?route=${encodeURIComponent(id)}">このルートを強調表示</a>` : ''}
-            <a href="${encodedUrl}" download="${route.gpxFile}">GPXダウンロード</a>
-            ${hasFocus ? '<a href="./cycling.html">全ルート表示に戻す</a>' : ''}
-          </div>
+          ${actionHtml}
         `;
         listEl.appendChild(li);
       }
