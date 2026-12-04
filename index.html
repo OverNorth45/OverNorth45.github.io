@@ -123,6 +123,28 @@
     .log-body {
       color: var(--text);
     }
+    .log-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .log-btn {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: rgba(41, 232, 255, 0.06);
+    }
+    .log-btn:hover {
+      background: rgba(41, 232, 255, 0.16);
+      border-color: var(--cyan);
+    }
+
+    
   </style>
 </head>
 <body>
@@ -208,7 +230,11 @@
           </div>
           <div class="log-body">
             <strong>東京・空港遠征メモ</strong>
-            — 移動記録は <a href="./flight.html?id=261002-nh074">Flight Log（NH074: CTS→HND）</a> を参照。
+            — 羽田周辺を歩いて空港の展望デッキや発着を眺めた日の記録。移動手段や便の詳細はフライトログ側にまとめた。
+          </div>
+          <div class="log-actions">
+            <a href="./flight.html?id=261002-nh074" class="log-btn">往路：NH074（CTS→HND）</a>
+            <a href="./flight.html?id=261003-nh055" class="log-btn">復路：NH055（HND→CTS）</a>
           </div>
         </li>
 
