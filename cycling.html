@@ -25,7 +25,7 @@
       line-height: 1.6;
     }
     .container {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
     }
     section {
@@ -37,46 +37,65 @@
       margin-bottom: 20px;
     }
     a { color: var(--cyan); }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--cyan);
+    }
     #map {
       width: 100%;
-      height: 420px;
+      height: 360px;
       border-radius: 4px;
       border: 1px solid var(--line);
-      margin-top: 12px;
     }
     .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-top: 12px;
-      font-size: 0.92rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .stat-box {
-      background: rgba(41, 232, 255, 0.06);
-      border: 1px solid var(--line);
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(41, 232, 255, 0.16);
       border-radius: 4px;
-      padding: 10px 14px;
+      padding: 12px 14px;
     }
     .stat-label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
     .stat-val {
-      font-size: 1.05rem;
+      font-size: 1.2rem;
       font-weight: 700;
       color: var(--orange);
+      margin-top: 2px;
+    }
+    #route-note {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- 1. タイトルブロック -->
     <section>
       <div><a href="./index.html">← Top / Hubへ戻る</a></div>
-      <h1 style="margin: 10px 0 6px; font-size: 1.4rem;">GPX Route Log</h1>
-      <div id="track-title" style="color: var(--muted);">読み込み中...</div>
-      <p id="route-note" style="color: var(--muted); margin: 6px 0 0;"></p>
+      <h1 id="track-title" style="margin: 10px 0 4px; font-size: 1.4rem;">GPX Route Log</h1>
+      <div id="route-meta" style="color: var(--muted); font-size: 0.9rem;">読み込み中...</div>
+    </section>
 
+    <!-- 2. 地図ブロック -->
+    <section>
+      <h2>Route Map</h2>
+      <div id="map"></div>
+    </section>
+
+    <!-- 3. データブロック -->
+    <section>
+      <h2>Route Data</h2>
       <div class="stats">
         <div class="stat-box">
           <span class="stat-label">Distance</span>
@@ -87,8 +106,7 @@
           <span class="stat-val" id="gain">-- m</span>
         </div>
       </div>
-
-      <div id="map"></div>
+      <p id="route-note"></p>
     </section>
   </div>
 
@@ -110,7 +128,6 @@
         gpxFile: '26100201.gpx',
         note: '夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。'
       }
-     
       // ▼ ここに新しいルートを追記する（直前の } の後ろにカンマ , を忘れずに）
       // ,
       // '26100202': {
@@ -123,11 +140,15 @@
 
     const params = new URLSearchParams(window.location.search);
     const routeKey = params.get('route');
-    const current = ROUTES[routeKey] || Object.values(ROUTES)[0];
+    const matchedKey = ROUTES[routeKey] ? routeKey : Object.keys(ROUTES)[0];
+    const current = ROUTES[matchedKey];
 
     const titleEl = document.getElementById('track-title');
+    const metaEl = document.getElementById('route-meta');
     const noteEl = document.getElementById('route-note');
+
     titleEl.textContent = current.date ? `${current.date} — ${current.title}` : current.title;
+    if (metaEl) metaEl.textContent = `Route ID: ${matchedKey} / File: ${current.gpxFile}`;
     if (noteEl) noteEl.textContent = current.note || '';
 
     const map = L.map('map').setView([43.06, 141.35], 9);
