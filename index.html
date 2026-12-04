@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OverNorth45 — Portal &amp; Log</title>
+  <title>About — OverNorth45</title>
   <style>
     :root {
       --bg: #070b14;
@@ -29,6 +29,7 @@
       max-width: 720px;
       margin: 0 auto;
     }
+    a { color: var(--cyan); }
     section {
       position: relative;
       background: var(--card);
@@ -39,13 +40,89 @@
       margin-bottom: 22px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.65rem;
+
+    /* 1. 写真付きヒーローヘッダー */
+    .hero-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .hero-banner {
+      position: relative;
+      height: 230px;
+      background: #0b1324;
+      overflow: hidden;
+    }
+    .hero-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: brightness(0.82);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(7, 11, 20, 0.25) 0%,
+        rgba(7, 11, 20, 0.55) 60%,
+        rgba(13, 22, 40, 0.98) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 24px;
+    }
+    .back-link {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      text-decoration: none;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    .back-link:hover {
+      border-color: var(--cyan);
+      background: rgba(41, 232, 255, 0.16);
+    }
+    .hero-title-wrap h1 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
       letter-spacing: 0.04em;
       color: var(--text);
       text-shadow: 0 0 14px var(--cyan-glow);
     }
+    .hero-sub {
+      font-size: 0.88rem;
+      color: var(--orange);
+      font-weight: 700;
+    }
+    .hero-body {
+      padding: 18px 24px 24px;
+    }
+    .bio {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tag {
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      background: rgba(41, 232, 255, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
     h2 {
       margin: 0 0 14px;
       font-size: 1.05rem;
@@ -54,66 +131,20 @@
       border-bottom: 1px solid var(--line);
       padding-bottom: 6px;
     }
-    .bio {
-      margin: 0 0 18px;
-      color: var(--muted);
-    }
-    .links-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 9px 15px;
-      border-radius: 4px;
-      background: var(--orange);
-      color: #070b14;
-      font-weight: 700;
-      text-decoration: none;
-      font-size: 0.9rem;
-      border: 1px solid var(--orange);
-      box-shadow: 0 0 12px var(--orange-glow);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 18px var(--orange-glow);
-    }
-    .btn.sub {
-      background: rgba(41, 232, 255, 0.08);
-      color: var(--cyan);
-      font-weight: 600;
-      border: 1px solid rgba(41, 232, 255, 0.45);
-      box-shadow: none;
-    }
-    .btn.sub:hover {
-      background: rgba(41, 232, 255, 0.18);
-      box-shadow: 0 0 12px var(--cyan-glow);
-    }
+
+    /* 2. 時系列ログ風リスト（Travel & Cycling Log 統一スタイル） */
     ul.log-list {
       list-style: none;
       padding: 0;
       margin: 0;
     }
     ul.log-list li {
-      padding: 11px 0;
+      padding: 13px 0;
       border-bottom: 1px solid rgba(143, 164, 196, 0.16);
     }
     ul.log-list li:last-child {
       border-bottom: none;
       padding-bottom: 0;
-    }
-    .meta {
-      font-size: 0.84rem;
-      color: var(--orange);
-      margin-right: 8px;
-      font-weight: 600;
     }
     .log-head {
       display: flex;
@@ -122,34 +153,19 @@
       margin-bottom: 4px;
       font-size: 0.85rem;
     }
+    .meta {
+      font-size: 0.84rem;
+      color: var(--orange);
+      font-weight: 600;
+    }
     .date {
       color: var(--muted);
     }
     .log-body {
       color: var(--text);
     }
-    .log-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .log-btn {
-      display: inline-block;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      color: var(--cyan);
-      text-decoration: none;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: rgba(41, 232, 255, 0.06);
-    }
-    .log-btn:hover {
-      background: rgba(41, 232, 255, 0.16);
-      border-color: var(--cyan);
-    }
 
-    /* 写真サムネイル＆キャプション */
+    /* 3. 写真サムネイル＆キャプション */
     .log-photos {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -183,7 +199,7 @@
       line-height: 1.45;
     }
 
-    /* ライトボックス（拡大モーダル） */
+    /* ライトボックスモーダル */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -195,11 +211,8 @@
       background: rgba(4, 7, 14, 0.88);
       backdrop-filter: blur(4px);
     }
-    .lightbox.open {
-      display: flex;
-    }
+    .lightbox.open { display: flex; }
     .lightbox-inner {
-      position: relative;
       max-width: min(920px, 94vw);
       max-height: 90vh;
       background: var(--card);
@@ -225,12 +238,6 @@
       align-items: center;
       gap: 12px;
       font-size: 0.86rem;
-      color: var(--text);
-    }
-    .lightbox-actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
     }
     .lightbox-btn {
       padding: 4px 10px;
@@ -251,138 +258,91 @@
 </head>
 <body>
   <div class="container">
-    <!-- 1. 名刺ハブエリア -->
-    <section>
-      <h1>OverNorth45</h1>
-      <p class="bio" style="margin-bottom: 6px;">昆布醤油です。</p>
-      <p class="bio">自転車乗ったり飛行機乗ったり。誰もいない遠いところで、寒さと雪に微笑んで暮らしたい。</p>
-      <div class="links-group">
-        <div class="links">
-          <a class="btn" href="./cycling.html">Cycling Log</a>
-          <a class="btn" href="./flight.html">Flight Log</a>
+    <!-- 1. 写真ヘッダー付きプロフィールエリア -->
+    <section class="hero-card">
+      <div class="hero-banner">
+        <img src="./photo/D85_4013.jpg" alt="ヘッダー写真" />
+        <div class="hero-overlay">
+          <a class="back-link" href="./index.html">← Portal &amp; Log に戻る</a>
+          <div class="hero-title-wrap">
+            <h1>OverNorth45 / 昆布醤油</h1>
+            <div class="hero-sub">Profile &amp; Chronological Log</div>
+          </div>
         </div>
-        <div class="links">
-          <a class="btn sub" href="https://x.com/overnorth45" target="_blank" rel="noopener">X（同人垢）</a>
-          <a class="btn sub" href="https://x.com/A0120014" target="_blank" rel="noopener">X（本垢）</a>
-          <a class="btn sub" href="https://www.instagram.com/rinpoq88" target="_blank" rel="noopener">Instagram</a>
-          <a class="btn sub" href="https://note.com/ivan_the3" target="_blank" rel="noopener">note</a>
+      </div>
+      <div class="hero-body">
+        <p class="bio">
+          北海道・札幌拠点。自転車で長距離を走ったり、飛行機で遠くへ飛んだり、旅先の地図と写真をまとめて同人誌を作ったりしています。
+        </p>
+        <p class="bio" style="margin-bottom: 0;">
+          誰もいない遠いところで、寒さと雪に微笑んで暮らしたい。
+        </p>
+        <div class="tag-list">
+          <span class="tag">#ロード・グラベル</span>
+          <span class="tag">#飛行機・空港</span>
+          <span class="tag">#地図・地理</span>
+          <span class="tag">#写真・同人誌</span>
         </div>
       </div>
     </section>
 
-    <!-- 2. 進捗・活動ログエリア -->
+    <!-- 2. 時系列プロフィール・マイルストーンエリア -->
     <section>
-      <h2>Progress &amp; Activity</h2>
+      <h2>Timeline &amp; Milestones</h2>
       <ul class="log-list">
-        <!--テンプレ
-        <li>
-          <div class="log-head"><span class="meta">[進行中・済・計画中]</span><span class="date">20YY-MM-DD</span></div>
-          <div class="log-body">個人サイト（ハブ＋ログ）の調整</div>
-        </li>
-        テンプレ-->
-        <li>
-          <div class="log-head"><span class="meta">[計画中]</span><span class="date">2027春</span></div>
-          <div class="log-body">北海道コミティアにて新刊頒布予定。多分写真集かな〜？</div>
-        </li>
-        <li>
-          <div class="log-head"><span class="meta">[済]</span><span class="date">2026-12-03</span></div>
-          <div class="log-body">本ページ作成・公開。</div>
-        </li>
-        <li>
-          <div class="log-head"><span class="meta">[済]</span><span class="date">2026-09-20</span></div>
-          <div class="log-body">最果てケットにて『旅行先を決めたらハザードマップを描こう-北海道礼文郡礼文町編-』を頒布。</div>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 3. 旅行・自転車ログエリア -->
-    <section>
-      <h2>Travel &amp; Cycling Log</h2>
-      <ul class="log-list">
-        <!--写真付きログ追加テンプレ
         <li>
           <div class="log-head">
-            <span class="meta">[ライド]</span>
-            <span class="date">20YY-MM-DD</span>
+            <span class="meta">[展望]</span>
+            <span class="date">2027〜</span>
           </div>
           <div class="log-body">
-            <strong><a href="./cycling.html?route=YYMMDD01" style="color: var(--cyan);">ルート名</a></strong>
-            — 一言メモ。
+            <strong>北極圏・極地フィールドへの挑戦</strong> — 寒冷地や遠隔地でのフィールドワークと、ロングツーリングの計画を温め中。
+          </div>
+        </li>
+
+        <li>
+          <div class="log-head">
+            <span class="meta">[制作]</span>
+            <span class="date">2026-12</span>
+          </div>
+          <div class="log-body">
+            <strong>個人サイト「OverNorth45」公開</strong> — 活動のハブ兼、GPXルート集計・フライト・旅写真のアーカイブとして構築。
+          </div>
+        </li>
+
+        <li>
+          <div class="log-head">
+            <span class="meta">[同人・地図]</span>
+            <span class="date">2026-09</span>
+          </div>
+          <div class="log-body">
+            <strong>最果てケット初頒布</strong> — 礼文町を題材にした自作ハザードマップ解説本『旅行先を決めたらハザードマップを描こう-北海道礼文郡礼文町編-』を頒布。
           </div>
           <div class="log-photos">
             <figure class="photo-card">
-              <img src="./img/sample1.jpg" alt="写真の説明" loading="lazy" />
-              <figcaption>ここに一言キャプション</figcaption>
+              <img src="./photo/2026-09-09_12-34-27_539.jpeg" alt="宗谷岬での一枚" loading="lazy" />
+              <figcaption>最果て方面への遠征記録から。北へ向かうほど心が落ち着く。</figcaption>
             </figure>
           </div>
         </li>
-        テンプレ-->
+
         <li>
           <div class="log-head">
-            <span class="meta">[旅行]</span>
-            <span class="date">2026-10-02</span>
+            <span class="meta">[自転車]</span>
+            <span class="date">現在</span>
           </div>
           <div class="log-body">
-            <strong>東京・空港遠征メモ</strong>
-            — 羽田周辺を歩いて空港の展望デッキや発着を眺めた日の記録。移動手段や便の詳細はフライトログ側にまとめた。
-          </div>
-          <div class="log-actions">
-            <a href="./flight.html?id=261002-nh074" class="log-btn">往路：NH074（CTS→HND）</a>
-            <a href="./flight.html?id=261003-nh055" class="log-btn">復路：NH055（HND→CTS）</a>
+            <strong>愛車・装備メモ</strong> — ロード＆グラベル（FELT BROAM 30 ほか）で道内150〜200kmクラスのツーリングや冬道仕様のカスタムを楽しむ。
           </div>
         </li>
 
         <li>
           <div class="log-head">
-            <span class="meta">[ライド]</span>
-            <span class="date">2026-10-02</span>
+            <span class="meta">[拠点]</span>
+            <span class="date">2002〜</span>
           </div>
           <div class="log-body">
-            <strong><a href="./cycling.html?route=26100201" style="color: var(--cyan);">人力快速エアポート</a></strong>
-            — 夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。
-          </div>
-        </li>
-
-        <li>
-          <div class="log-head">
-            <span class="meta">[ライド]</span>
-            <span class="date">20xx-xx-xx</span>
-          </div>
-          <div class="log-body">
-            <strong><a href="./cycling.html?route=2026-11-ride" style="color: var(--cyan);">晩秋ロード・グラベル</a></strong>
-            — 冷え込みが強まる前の走り納め感覚でペース確認。
-          </div>
-        </li>
-
-        <li>
-          <div class="log-head">
-            <span class="meta">[旅行]</span>
-            <span class="date">2026-09-20</span>
-          </div>
-          <div class="log-body">
-            最果てケットに向けて札幌から音威子府まで51Dに乗り、音威子府から抜海までライドしばっかす泊。翌日r106で稚内港FTへ。
-          </div>
-        </li>
-
-        <li>
-          <div class="log-head">
-            <span class="meta">[ライド]</span>
-            <span class="date">2026-09-09</span>
-          </div>
-          <div class="log-body">
-            <strong><a href="./cycling.html?route=26090901" style="color: var(--cyan);">宗谷ATTACK26</a></strong>
-            — 今年もチャリで宗谷岬へ。
-          </div>
-          <!-- サンプル配置：実際の画像ファイル名に合わせて src とキャプションを書き換えてください -->
-          <div class="log-photos">
-            <figure class="photo-card">
-              <img src="./photo/2026-09-09_12-34-27_539.jpeg" alt="宗谷岬のモニュメントと自転車" loading="lazy" />
-              <figcaption>宗谷岬到着。意外と人が多い日だった。寒いのに半袖のサイクルジャージで観光客に冷ややかな目で見られた方が冷たかった。</figcaption>
-            </figure>
-            <figure class="photo-card">
-              <img src="./photo/2026-09-09_13-38-08_867.jpeg" alt="R239から宗谷丘陵越しにわずかに見える雲がかった利尻富士" loading="lazy" />
-              <figcaption>これを見れたから、宗谷に来たんだ。ここまで来たんだと心が落ち着く。</figcaption>
-            </figure>
+            <strong>バックグラウンド</strong> — 札幌在住。防災・地域地理を学びつつ、実際の移動と土地の空気を自分の足とカメラで記録中。
           </div>
         </li>
       </ul>
@@ -395,10 +355,7 @@
       <img id="lightbox-img" src="" alt="" />
       <div class="lightbox-footer">
         <span id="lightbox-caption"></span>
-        <div class="lightbox-actions">
-          <a id="lightbox-raw" class="lightbox-btn" href="#" target="_blank" rel="noopener">原寸を別タブで開く</a>
-          <button id="lightbox-close" class="lightbox-btn" type="button">閉じる</button>
-        </div>
+        <button id="lightbox-close" class="lightbox-btn" type="button">閉じる</button>
       </div>
     </div>
   </div>
@@ -407,23 +364,7 @@
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
-    const lightboxRaw = document.getElementById('lightbox-raw');
     const lightboxClose = document.getElementById('lightbox-close');
-
-    function openLightbox(src, alt, caption) {
-      lightboxImg.src = src;
-      lightboxImg.alt = alt || '';
-      lightboxCaption.textContent = caption || alt || '';
-      lightboxRaw.href = src;
-      lightbox.classList.add('open');
-      lightbox.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeLightbox() {
-      lightbox.classList.remove('open');
-      lightbox.setAttribute('aria-hidden', 'true');
-      lightboxImg.src = '';
-    }
 
     document.addEventListener('click', (e) => {
       const card = e.target.closest('.photo-card');
@@ -431,18 +372,26 @@
         const img = card.querySelector('img');
         const cap = card.querySelector('figcaption');
         if (img) {
-          openLightbox(img.currentSrc || img.src, img.alt, cap ? cap.textContent : '');
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt || '';
+          lightboxCaption.textContent = cap ? cap.textContent : (img.alt || '');
+          lightbox.classList.add('open');
+          lightbox.setAttribute('aria-hidden', 'false');
         }
         return;
       }
       if (e.target === lightbox || e.target === lightboxClose) {
-        closeLightbox();
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxImg.src = '';
       }
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && lightbox.classList.contains('open')) {
-        closeLightbox();
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxImg.src = '';
       }
     });
   </script>
