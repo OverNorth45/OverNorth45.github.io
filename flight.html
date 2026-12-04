@@ -5,42 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flight Log — OverNorth45</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="./css/theme.css" />
   <style>
-    :root {
-      --bg: #070b14;
-      --card: rgba(13, 22, 40, 0.92);
-      --text: #e8f1ff;
-      --muted: #8fa4c4;
-      --line: rgba(41, 232, 255, 0.24);
-      --cyan: #29e8ff;
-      --orange: #ff7a1a;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 32px 16px 64px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
     .container {
       max-width: 820px;
-      margin: 0 auto;
-    }
-    section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--cyan);
-      border-radius: 6px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    a { color: var(--cyan); }
-    h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      color: var(--cyan);
     }
     #map {
       width: 100%;
@@ -160,9 +128,9 @@
   <script>
     /* =========================================================================
        【空港の位置データ（AIRPORTS）を追加するときの手順】
-       1. 地図に線を引くときに使う「3レター空港コード」をキーにする（例: TPE, ITM, KIX）
-       2. 値は [緯度, 経度] の配列で書く（例: TPE: [25.0777, 121.2325]）
-       3. 末尾の } の直前にカンマ「,」を付けて1行追記する
+1. 地図に線を引くときに使う「3レター空港コード」をキーにする（例: TPE, ITM, KIX）
+2. 値は [緯度, 経度] の配列で書く（例: TPE: [25.0777, 121.2325]）
+3. 末尾の } の直前にカンマ「,」を付けて1行追記する
        ※ここに未登録の空港コードでも一覧・ランキングには出るが、地図の線は引かれない
        ========================================================================= */
     const AIRPORTS = {
@@ -188,18 +156,18 @@
 
     /* =========================================================================
        【フライトデータ（FLIGHTS）を追加するときの手順】
-       1. 配列 FLIGHTS の末尾（] の直前）に、直前の } の後ろへカンマ「,」を付けて1行追記する
-       2. 各項目の書き方:
-          - id      : URL連携用の一意なID（例: '261208-nh050'）。index.html から
+1. 配列 FLIGHTS の末尾（] の直前）に、直前の } の後ろへカンマ「,」を付けて1行追記する
+2. 各項目の書き方:
+  - id      : URL連携用の一意なID（例: '261208-nh050'）。index.html から
                       ./flight.html?id=261208-nh050 のように指定して飛べる
-          - date    : 搭乗日（'YYYY-MM-DD' 形式にすると新しい順ソートが崩れない）
-          - from    : 出発空港の3レターコード（例: 'CTS'）
-          - depTime : 出発時刻4桁（例: '0800'、未定/不明なら ''）
-          - to      : 到着空港の3レターコード（例: 'HND'）
-          - arrTime : 到着時刻4桁（例: '0935'、未定/不明なら ''）
-          - flightNo: 便名（例: 'NH050'、不明なら ''）
-          - note    : 一言メモや感想（不要なら ''）
-       3. 新しく使った空港コードが上の AIRPORTS に無ければ、AIRPORTS にも座標を足す
+- date    : 搭乗日（'YYYY-MM-DD' 形式にすると新しい順ソートが崩れない）
+- from    : 出発空港の3レターコード（例: 'CTS'）
+- depTime : 出発時刻4桁（例: '0800'、未定/不明なら ''）
+- to      : 到着空港の3レターコード（例: 'HND'）
+- arrTime : 到着時刻4桁（例: '0935'、未定/不明なら ''）
+- flightNo: 便名（例: 'NH050'、不明なら ''）
+- note    : 一言メモや感想（不要なら ''）
+3. 新しく使った空港コードが上の AIRPORTS に無ければ、AIRPORTS にも座標を足す
        ========================================================================= */
     const FLIGHTS = [
       { id: '260104-hnd-cts', date: '2026-01-04', from: 'HND', depTime: '', to: 'CTS', arrTime: '', flightNo: '', note: '' },
