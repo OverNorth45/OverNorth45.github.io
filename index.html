@@ -148,6 +148,105 @@
       background: rgba(41, 232, 255, 0.16);
       border-color: var(--cyan);
     }
+
+    /* 写真サムネイル＆キャプション */
+    .log-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      margin: 0;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .photo-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-card figcaption {
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(41, 232, 255, 0.14);
+      line-height: 1.45;
+    }
+
+    /* ライトボックス（拡大モーダル） */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 7, 14, 0.88);
+      backdrop-filter: blur(4px);
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox-inner {
+      position: relative;
+      max-width: min(920px, 94vw);
+      max-height: 90vh;
+      background: var(--card);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 12px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+    .lightbox-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .lightbox-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lightbox-btn {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      color: var(--cyan);
+      background: rgba(41, 232, 255, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .lightbox-btn:hover {
+      background: rgba(41, 232, 255, 0.18);
+      border-color: var(--cyan);
+    }
   </style>
 </head>
 <body>
@@ -200,15 +299,21 @@
     <section>
       <h2>Travel &amp; Cycling Log</h2>
       <ul class="log-list">
-        <!--テンプレ
+        <!--写真付きログ追加テンプレ
         <li>
           <div class="log-head">
-            <span class="meta">[自転車]</span>
-            <span class="date">2026-10-02</span>
+            <span class="meta">[ライド]</span>
+            <span class="date">20YY-MM-DD</span>
           </div>
           <div class="log-body">
-            <strong><a href="./cycling.html?route=26100201" style="color: var(--cyan);">人力快速エアポート</a></strong>
-            — 夏休み最後のツーリング。新千歳空港まで自転車で行ってみた。
+            <strong><a href="./cycling.html?route=YYMMDD01" style="color: var(--cyan);">ルート名</a></strong>
+            — 一言メモ。
+          </div>
+          <div class="log-photos">
+            <figure class="photo-card">
+              <img src="./img/sample1.jpg" alt="写真の説明" loading="lazy" />
+              <figcaption>ここに一言キャプション</figcaption>
+            </figure>
           </div>
         </li>
         テンプレ-->
@@ -268,9 +373,78 @@
             <strong><a href="./cycling.html?route=26090901" style="color: var(--cyan);">宗谷ATTACK26</a></strong>
             — 今年もチャリで宗谷岬へ。
           </div>
+          <!-- サンプル配置：実際の画像ファイル名に合わせて src とキャプションを書き換えてください -->
+          <div class="log-photos">
+            <figure class="photo-card">
+              <img src="./img/260909-soya-1.jpg" alt="宗谷岬のモニュメント" loading="lazy" />
+              <figcaption>宗谷岬到着。北端の風はやっぱり冷たい。</figcaption>
+            </figure>
+            <figure class="photo-card">
+              <img src="./img/260909-soya-2.jpg" alt="オホーツク海沿いの直線道路" loading="lazy" />
+              <figcaption>どこまでも続く海沿いの道。</figcaption>
+            </figure>
+          </div>
         </li>
       </ul>
     </section>
   </div>
+
+  <!-- ライトボックスモーダル -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-footer">
+        <span id="lightbox-caption"></span>
+        <div class="lightbox-actions">
+          <a id="lightbox-raw" class="lightbox-btn" href="#" target="_blank" rel="noopener">原寸を別タブで開く</a>
+          <button id="lightbox-close" class="lightbox-btn" type="button">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxRaw = document.getElementById('lightbox-raw');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    function openLightbox(src, alt, caption) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || '';
+      lightboxCaption.textContent = caption || alt || '';
+      lightboxRaw.href = src;
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightboxImg.src = '';
+    }
+
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.photo-card');
+      if (card) {
+        const img = card.querySelector('img');
+        const cap = card.querySelector('figcaption');
+        if (img) {
+          openLightbox(img.currentSrc || img.src, img.alt, cap ? cap.textContent : '');
+        }
+        return;
+      }
+      if (e.target === lightbox || e.target === lightboxClose) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        closeLightbox();
+      }
+    });
+  </script>
 </body>
 </html>
