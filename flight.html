@@ -127,6 +127,14 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    /* =========================================================================
+       【空港座標（AIRPORTS）を追加するときのメモ】
+       1. 地図に路線やマーカーを描くときに使う「3レター空港コード」をキーにする
+          例: FUK: [33.5859, 130.4511]
+       2. 値は [緯度, 経度]（10進数）の配列で書く
+       3. 末尾の直前にカンマ「,」を付けて1行追記する
+       ※ここに未登録の空港コードでも一覧・ランキングには出るが、地図の線は描画されない
+       ========================================================================= */
     const AIRPORTS = {
       CTS: [42.7752, 141.6924],
       HND: [35.5494, 139.7798],
@@ -154,8 +162,36 @@
       AOJ: [40.7347, 140.6917],
       KMQ: [36.3947, 136.4064],
       KTD: [24.7828, 125.2950]
+      // ▼ 新しい空港を追加する例（直前の行末にカンマ「,」を付ける）
+      // ,
+      // FUK: [33.5859, 130.4511]
     };
 
+    /* =========================================================================
+       【これからのフライトを追加するときのメモ】
+       ◆ 手順
+       1. FLIGHTS 配列の末尾（] の直前）に、直前の } の後ろへカンマ「,」を付けて追加する
+       2. 各項目のルール:
+          - id      : URL連携用のID（例: '270215-nh52'）。./flight.html?id=... で該当行へスクロール＆強調表示
+          - date    : 'YYYY-MM-DD'（日付降順ソートが崩れないようゼロ埋め必須）
+          - from    : 出発空港3レターコード（例: 'CTS'）
+          - depTime : 予定出発時刻4桁 'HHMM'（例: '0830'。未定なら ''）
+          - to      : 到着空港3レターコード（例: 'HND'）
+          - arrTime : 予定到着時刻4桁 'HHMM'（例: '1010'。未定なら ''）
+          - flightNo: 航空会社プレフィックス＋便名（ANA→NH, JAL→JL, EVA→BR, JTA→NU など。例: 'NH52'）
+          - note    : 航空会社・機材・座席・メモなど自由記述（不要なら ''）
+       3. 新しい空港コードを使う場合は、上の AIRPORTS にも [緯度, 経度] を追加する
+       4. ブラウザのコンソール（F12）で未登録空港がないか確認できる（console.warn で警告が出る）
+
+       ◆ Flighty のCSV/TSV行から手早く転記するときの見方
+          列順の例: Date | Airline | Flight | From | To | ... | Gate Departure (Scheduled) | ... | Gate Arrival (Scheduled) | Aircraft Type Name | ... | Seat | ... | Notes
+          - date     ← Date（例: 2027-02-15）
+          - from/to  ← From / To（例: CTS / HND）
+          - depTime  ← Gate Departure (Scheduled) の HH:MM からコロンを除いた4桁（例: 2027-02-15T08:30 → '0830'）
+          - arrTime  ← Gate Arrival (Scheduled) の HH:MM からコロンを除いた4桁（例: 2027-02-15T10:10 → '1010'）
+          - flightNo ← Airline プレフィックス + Flight（例: ANA + 52 → 'NH52'）
+          - note     ← Airline / Aircraft Type Name / Seat / Notes を ' · ' でつなぐと統一感が出る
+       ========================================================================= */
     const FLIGHTS = [
       { id: '250318-nh52', date: '2025-03-18', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1010', flightNo: 'NH52', note: 'ANA / Boeing 787-10' },
       { id: '250324-nh77', date: '2025-03-24', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH77', note: 'ANA / Boeing 787-10' },
@@ -253,10 +289,23 @@
       { id: '250930-nh4930', date: '2025-09-30', from: 'RIS', depTime: '1405', to: 'CTS', arrTime: '1455', flightNo: 'NH4930', note: 'ANA / Boeing 737-800' },
       { id: '250929-nh4929', date: '2025-09-29', from: 'CTS', depTime: '1230', to: 'RIS', arrTime: '1330', flightNo: 'NH4929', note: 'ANA / Boeing 737-800' },
       { id: '260226-nu841', date: '2026-02-26', from: 'OKA', depTime: '1110', to: 'KTD', arrTime: '1210', flightNo: 'NU841', note: 'JTA / DHC-8-400 Dash 8Q · Seat 3K' }
+      // ▼ 新しいフライトを追加する例（直前の行末にカンマ「,」を付ける）
+      // ,
+      // { id: '270215-nh52', date: '2027-02-15', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1010', flightNo: 'NH52', note: 'ANA / Boeing 787-10 · Seat 45K' }
     ];
 
     const params = new URLSearchParams(window.location.search);
     const focusId = params.get('id');
+
+    // 未登録の空港コードがあればコンソールに警告を出す（追加忘れ防止）
+    const missingAirports = new Set();
+    FLIGHTS.forEach((f) => {
+      if (!AIRPORTS[f.from]) missingAirports.add(f.from);
+      if (!AIRPORTS[f.to]) missingAirports.add(f.to);
+    });
+    if (missingAirports.size > 0) {
+      console.warn('AIRPORTS に未登録の空港コードがあります:', [...missingAirports].join(', '));
+    }
 
     const sortedFlights = [...FLIGHTS].sort((a, b) => {
       const keyA = `${a.date} ${a.depTime || '0000'}`;
