@@ -129,10 +129,10 @@
   <script>
     /* =========================================================================
        【空港座標（AIRPORTS）を追加するときのメモ】
-       1. 地図に路線やマーカーを描くときに使う「3レター空港コード」をキーにする
+1. 地図に路線やマーカーを描くときに使う「3レター空港コード」をキーにする
           例: FUK: [33.5859, 130.4511]
-       2. 値は [緯度, 経度]（10進数）の配列で書く
-       3. 末尾の直前にカンマ「,」を付けて1行追記する
+2. 値は [緯度, 経度]（10進数）の配列で書く
+3. 末尾の直前にカンマ「,」を付けて1行追記する
        ※ここに未登録の空港コードでも一覧・ランキングには出るが、地図の線は描画されない
        ========================================================================= */
     const AIRPORTS = {
@@ -170,128 +170,128 @@
     /* =========================================================================
        【これからのフライトを追加するときのメモ】
        ◆ 手順
-       1. FLIGHTS 配列の末尾（] の直前）に、直前の } の後ろへカンマ「,」を付けて追加する
-       2. 各項目のルール:
-          - id      : URL連携用のID（例: '270215-nh52'）。./flight.html?id=... で該当行へスクロール＆強調表示
-          - date    : 'YYYY-MM-DD'（日付降順ソートが崩れないようゼロ埋め必須）
-          - from    : 出発空港3レターコード（例: 'CTS'）
-          - depTime : 予定出発時刻4桁 'HHMM'（例: '0830'。未定なら ''）
-          - to      : 到着空港3レターコード（例: 'HND'）
-          - arrTime : 予定到着時刻4桁 'HHMM'（例: '1010'。未定なら ''）
-          - flightNo: 航空会社プレフィックス＋便名（ANA→NH, JAL→JL, EVA→BR, JTA→NU など。例: 'NH52'）
-          - note    : 航空会社・機材・座席・メモなど自由記述（不要なら ''）
-       3. 新しい空港コードを使う場合は、上の AIRPORTS にも [緯度, 経度] を追加する
-       4. ブラウザのコンソール（F12）で未登録空港がないか確認できる（console.warn で警告が出る）
+1. FLIGHTS 配列の末尾（] の直前）に、直前の } の後ろへカンマ「,」を付けて追加する
+2. 各項目のルール:
+  - id      : URL連携用のID（例: '270215-nh0052'）。./flight.html?id=... で該当行へスクロール＆強調表示
+  - date    : 'YYYY-MM-DD'（日付降順ソートが崩れないようゼロ埋め必須）
+  - from    : 出発空港3レターコード（例: 'CTS'）
+  - depTime : 予定出発時刻4桁 'HHMM'（例: '0830'。未定なら ''）
+  - to      : 到着空港3レターコード（例: 'HND'）
+  - arrTime : 予定到着時刻4桁 'HHMM'（例: '1010'。未定なら ''）
+  - flightNo: 航空会社プレフィックス＋4桁ゼロ埋め便名（2〜3桁は先頭0埋め。例: 'NH0052', 'NH0561', 'NH1720'）
+  - note    : 航空会社・機材・座席・メモなど自由記述（不要なら ''）
+3. 新しい空港コードを使う場合は、上の AIRPORTS にも [緯度, 経度] を追加する
+4. ブラウザのコンソール（F12）で未登録空港がないか確認できる（console.warn で警告が出る）
 
        ◆ Flighty のCSV/TSV行から手早く転記するときの見方
           列順の例: Date | Airline | Flight | From | To | ... | Gate Departure (Scheduled) | ... | Gate Arrival (Scheduled) | Aircraft Type Name | ... | Seat | ... | Notes
-          - date     ← Date（例: 2027-02-15）
-          - from/to  ← From / To（例: CTS / HND）
-          - depTime  ← Gate Departure (Scheduled) の HH:MM からコロンを除いた4桁（例: 2027-02-15T08:30 → '0830'）
-          - arrTime  ← Gate Arrival (Scheduled) の HH:MM からコロンを除いた4桁（例: 2027-02-15T10:10 → '1010'）
-          - flightNo ← Airline プレフィックス + Flight（例: ANA + 52 → 'NH52'）
-          - note     ← Airline / Aircraft Type Name / Seat / Notes を ' · ' でつなぐと統一感が出る
+- date     ← Date（例: 2027-02-15）
+- from/to  ← From / To（例: CTS / HND）
+- depTime  ← Gate Departure (Scheduled) の HH:MM からコロンを除いた4桁（例: 2027-02-15T08:30 → '0830'）
+- arrTime  ← Gate Arrival (Scheduled) の HH:MM からコロンを除いた4桁（例: 2027-02-15T10:10 → '1010'）
+- flightNo ← Airline プレフィックス + 4桁ゼロ埋め Flight（例: ANA + 52 → 'NH0052', ANA + 561 → 'NH0561'）
+- note     ← Airline / Aircraft Type Name / Seat / Notes を ' · ' でつなぐと統一感が出る
        ========================================================================= */
     const FLIGHTS = [
-      { id: '250318-nh52', date: '2025-03-18', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1010', flightNo: 'NH52', note: 'ANA / Boeing 787-10' },
-      { id: '250324-nh77', date: '2025-03-24', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH77', note: 'ANA / Boeing 787-10' },
+      { id: '250318-nh0052', date: '2025-03-18', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1010', flightNo: 'NH0052', note: 'ANA / Boeing 787-10' },
+      { id: '250324-nh0077', date: '2025-03-24', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH0077', note: 'ANA / Boeing 787-10' },
       { id: '250428-nh1720', date: '2025-04-28', from: 'CTS', depTime: '2020', to: 'KIX', arrTime: '2230', flightNo: 'NH1720', note: 'ANA / Boeing 737-800' },
-      { id: '250429-nh779', date: '2025-04-29', from: 'ITM', depTime: '1900', to: 'CTS', arrTime: '2050', flightNo: 'NH779', note: 'ANA / Airbus A321neo' },
-      { id: '250502-nh74', date: '2025-05-02', from: 'CTS', depTime: '1730', to: 'HND', arrTime: '1910', flightNo: 'NH74', note: 'ANA / Boeing 787-10' },
-      { id: '250507-nh987', date: '2025-05-07', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Airbus A321neo' },
+      { id: '250429-nh0779', date: '2025-04-29', from: 'ITM', depTime: '1900', to: 'CTS', arrTime: '2050', flightNo: 'NH0779', note: 'ANA / Airbus A321neo' },
+      { id: '250502-nh0074', date: '2025-05-02', from: 'CTS', depTime: '1730', to: 'HND', arrTime: '1910', flightNo: 'NH0074', note: 'ANA / Boeing 787-10' },
+      { id: '250507-nh0987', date: '2025-05-07', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Airbus A321neo' },
       { id: '250615-nh4930', date: '2025-06-15', from: 'RIS', depTime: '1405', to: 'CTS', arrTime: '1455', flightNo: 'NH4930', note: 'ANA / Boeing 737-800' },
-      { id: '250620-nh84', date: '2025-06-20', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2300', flightNo: 'NH84', note: 'ANA / Boeing 777-200 ER' },
+      { id: '250620-nh0084', date: '2025-06-20', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2300', flightNo: 'NH0084', note: 'ANA / Boeing 777-200 ER' },
       { id: '250621-nh4767', date: '2025-06-21', from: 'HND', depTime: '1700', to: 'OBO', arrTime: '1835', flightNo: 'NH4767', note: 'ANA / Boeing 737' },
-      { id: '250725-nh64', date: '2025-07-25', from: 'CTS', depTime: '1330', to: 'HND', arrTime: '1510', flightNo: 'NH64', note: 'ANA / Boeing 777-200 ER' },
-      { id: '250728-nh51', date: '2025-07-28', from: 'HND', depTime: '0700', to: 'CTS', arrTime: '0830', flightNo: 'NH51', note: 'ANA / Boeing 777-200 ER' },
-      { id: '250808-nh54', date: '2025-08-08', from: 'CTS', depTime: '0930', to: 'HND', arrTime: '1110', flightNo: 'NH54', note: 'ANA / Boeing 777-200 ER' },
-      { id: '250808-nh25', date: '2025-08-08', from: 'HND', depTime: '1300', to: 'ITM', arrTime: '1405', flightNo: 'NH25', note: 'ANA / Boeing 787-10' },
-      { id: '250818-nh561', date: '2025-08-18', from: 'HND', depTime: '0805', to: 'KCZ', arrTime: '0925', flightNo: 'NH561', note: 'ANA / Boeing 737-800' },
-      { id: '250821-nh682', date: '2025-08-21', from: 'HIJ', depTime: '1655', to: 'HND', arrTime: '1825', flightNo: 'NH682', note: 'ANA / Boeing 767-300' },
-      { id: '250821-nh77', date: '2025-08-21', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH77', note: 'ANA / Boeing 777-200 ER' },
+      { id: '250725-nh0064', date: '2025-07-25', from: 'CTS', depTime: '1330', to: 'HND', arrTime: '1510', flightNo: 'NH0064', note: 'ANA / Boeing 777-200 ER' },
+      { id: '250728-nh0051', date: '2025-07-28', from: 'HND', depTime: '0700', to: 'CTS', arrTime: '0830', flightNo: 'NH0051', note: 'ANA / Boeing 777-200 ER' },
+      { id: '250808-nh0054', date: '2025-08-08', from: 'CTS', depTime: '0930', to: 'HND', arrTime: '1110', flightNo: 'NH0054', note: 'ANA / Boeing 777-200 ER' },
+      { id: '250808-nh0025', date: '2025-08-08', from: 'HND', depTime: '1300', to: 'ITM', arrTime: '1405', flightNo: 'NH0025', note: 'ANA / Boeing 787-10' },
+      { id: '250818-nh0561', date: '2025-08-18', from: 'HND', depTime: '0805', to: 'KCZ', arrTime: '0925', flightNo: 'NH0561', note: 'ANA / Boeing 737-800' },
+      { id: '250821-nh0682', date: '2025-08-21', from: 'HIJ', depTime: '1655', to: 'HND', arrTime: '1825', flightNo: 'NH0682', note: 'ANA / Boeing 767-300' },
+      { id: '250821-nh0077', date: '2025-08-21', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH0077', note: 'ANA / Boeing 777-200 ER' },
       { id: '250913-nh4844', date: '2025-09-13', from: 'WKJ', depTime: '1700', to: 'CTS', arrTime: '1755', flightNo: 'NH4844', note: 'ANA / DHC-8-200 Dash 8 · Seat 5D' },
-      { id: '250916-nh54', date: '2025-09-16', from: 'CTS', depTime: '0930', to: 'HND', arrTime: '1110', flightNo: 'NH54', note: 'ANA / Boeing 777-200 ER' },
-      { id: '250917-nh985', date: '2025-09-17', from: 'HND', depTime: '0620', to: 'ITM', arrTime: '0725', flightNo: 'NH985', note: 'ANA / Boeing 767-300' },
-      { id: '250920-nh32', date: '2025-09-20', from: 'ITM', depTime: '1600', to: 'HND', arrTime: '1715', flightNo: 'NH32', note: 'ANA / Boeing 787-9' },
-      { id: '250927-nh77', date: '2025-09-27', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH77', note: 'ANA / Boeing 777-200 ER' },
-      { id: '251031-nh50', date: '2025-10-31', from: 'CTS', depTime: '0730', to: 'HND', arrTime: '0910', flightNo: 'NH50', note: 'ANA / Boeing 777-200 ER' },
-      { id: '251104-nh987', date: '2025-11-04', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Airbus A321neo' },
-      { id: '251121-nh58', date: '2025-11-21', from: 'CTS', depTime: '1130', to: 'HND', arrTime: '1310', flightNo: 'NH58', note: 'ANA / Boeing 787-10' },
-      { id: '251121-nh319', date: '2025-11-21', from: 'HND', depTime: '1615', to: 'TOY', arrTime: '1720', flightNo: 'NH319', note: 'ANA / Boeing 737-800' },
-      { id: '251124-nh987', date: '2025-11-24', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Airbus A321neo' },
-      { id: '251231-nh286', date: '2025-12-31', from: 'TKS', depTime: '1920', to: 'HND', arrTime: '2035', flightNo: 'NH286', note: 'ANA / Airbus A321neo' },
-      { id: '260104-nh77', date: '2026-01-04', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH77', note: 'ANA / Boeing 777-200 ER · Seat 45A' },
+      { id: '250916-nh0054', date: '2025-09-16', from: 'CTS', depTime: '0930', to: 'HND', arrTime: '1110', flightNo: 'NH0054', note: 'ANA / Boeing 777-200 ER' },
+      { id: '250917-nh0985', date: '2025-09-17', from: 'HND', depTime: '0620', to: 'ITM', arrTime: '0725', flightNo: 'NH0985', note: 'ANA / Boeing 767-300' },
+      { id: '250920-nh0032', date: '2025-09-20', from: 'ITM', depTime: '1600', to: 'HND', arrTime: '1715', flightNo: 'NH0032', note: 'ANA / Boeing 787-9' },
+      { id: '250927-nh0077', date: '2025-09-27', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH0077', note: 'ANA / Boeing 777-200 ER' },
+      { id: '251031-nh0050', date: '2025-10-31', from: 'CTS', depTime: '0730', to: 'HND', arrTime: '0910', flightNo: 'NH0050', note: 'ANA / Boeing 777-200 ER' },
+      { id: '251104-nh0987', date: '2025-11-04', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Airbus A321neo' },
+      { id: '251121-nh0058', date: '2025-11-21', from: 'CTS', depTime: '1130', to: 'HND', arrTime: '1310', flightNo: 'NH0058', note: 'ANA / Boeing 787-10' },
+      { id: '251121-nh0319', date: '2025-11-21', from: 'HND', depTime: '1615', to: 'TOY', arrTime: '1720', flightNo: 'NH0319', note: 'ANA / Boeing 737-800' },
+      { id: '251124-nh0987', date: '2025-11-24', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Airbus A321neo' },
+      { id: '251231-nh0286', date: '2025-12-31', from: 'TKS', depTime: '1920', to: 'HND', arrTime: '2035', flightNo: 'NH0286', note: 'ANA / Airbus A321neo' },
+      { id: '260104-nh0077', date: '2026-01-04', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH0077', note: 'ANA / Boeing 777-200 ER · Seat 45A' },
       { id: '260225-nh4841', date: '2026-02-25', from: 'CTS', depTime: '1015', to: 'WKJ', arrTime: '1115', flightNo: 'NH4841', note: 'ANA / DHC-8-400 Dash 8Q · Seat 18A' },
-      { id: '260225-nh572', date: '2026-02-25', from: 'WKJ', depTime: '1315', to: 'HND', arrTime: '1515', flightNo: 'NH572', note: 'ANA / Boeing 737-800 · Seat 30K' },
-      { id: '260225-nh479', date: '2026-02-25', from: 'HND', depTime: '2015', to: 'OKA', arrTime: '2305', flightNo: 'NH479', note: 'ANA / Boeing 787-10 · Seat 45K' },
-      { id: '260301-nh474', date: '2026-03-01', from: 'OKA', depTime: '1835', to: 'HND', arrTime: '2050', flightNo: 'NH474', note: 'ANA / Boeing 777-200 ER · Seat 35C' },
+      { id: '260225-nh0572', date: '2026-02-25', from: 'WKJ', depTime: '1315', to: 'HND', arrTime: '1515', flightNo: 'NH0572', note: 'ANA / Boeing 737-800 · Seat 30K' },
+      { id: '260225-nh0479', date: '2026-02-25', from: 'HND', depTime: '2015', to: 'OKA', arrTime: '2305', flightNo: 'NH0479', note: 'ANA / Boeing 787-10 · Seat 45K' },
+      { id: '260301-nh0474', date: '2026-03-01', from: 'OKA', depTime: '1835', to: 'HND', arrTime: '2050', flightNo: 'NH0474', note: 'ANA / Boeing 777-200 ER · Seat 35C' },
       { id: '260301-nh4743', date: '2026-03-01', from: 'HND', depTime: '2130', to: 'CTS', arrTime: '2305', flightNo: 'NH4743', note: 'ANA / Boeing 737' },
       { id: '260309-jl2885', date: '2026-03-09', from: 'OKD', depTime: '1500', to: 'RIS', arrTime: '1555', flightNo: 'JL2885', note: 'JAL / ATR 42-300 / 320 · Seat 5D' },
       { id: '260309-jl2884', date: '2026-03-09', from: 'RIS', depTime: '1625', to: 'OKD', arrTime: '1715', flightNo: 'JL2884', note: 'JAL / ATR 42-300 / 320 · Seat 11A' },
       { id: '260317-jl2733', date: '2026-03-17', from: 'OKD', depTime: '0955', to: 'SHB', arrTime: '1045', flightNo: 'JL2733', note: 'JAL / ATR 42-300 / 320 · Seat 4D' },
       { id: '260317-nh4884', date: '2026-03-17', from: 'SHB', depTime: '1335', to: 'CTS', arrTime: '1435', flightNo: 'NH4884', note: 'ANA / DHC-8-200 Dash 8 · Seat 2A · Changing seat:2C to 2A' },
-      { id: '260317-nh70', date: '2026-03-17', from: 'CTS', depTime: '1630', to: 'HND', arrTime: '1815', flightNo: 'NH70', note: 'ANA / Boeing 787-10 · Seat 45A' },
-      { id: '260323-nh77', date: '2026-03-23', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH77', note: 'ANA / Boeing 777-200 ER · Seat 45K' },
-      { id: '260410-nh56', date: '2026-04-10', from: 'CTS', depTime: '1030', to: 'HND', arrTime: '1210', flightNo: 'NH56', note: 'ANA / Boeing 787-10 · Seat 49K' },
-      { id: '260413-nh987', date: '2026-04-13', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Boeing 737-800 · Seat 29A' },
-      { id: '260428-nh84', date: '2026-04-28', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2305', flightNo: 'NH84', note: 'ANA / Airbus A321neo · Seat 34A' },
-      { id: '260430-nh583', date: '2026-04-30', from: 'HND', depTime: '0715', to: 'MYJ', arrTime: '0845', flightNo: 'NH583', note: 'ANA / Boeing 787-8 · Seat 27K' },
-      { id: '260501-nh796', date: '2026-05-01', from: 'OIT', depTime: '1320', to: 'HND', arrTime: '1455', flightNo: 'NH796', note: 'ANA / Airbus A321 · Seat 5A' },
-      { id: '260507-br183', date: '2026-05-07', from: 'NRT', depTime: '1325', to: 'TPE', arrTime: '1605', flightNo: 'BR183', note: 'EVA / Boeing 787-10 · Seat 21K' },
-      { id: '260508-br196', date: '2026-05-08', from: 'TPE', depTime: '1520', to: 'NRT', arrTime: '1940', flightNo: 'BR196', note: 'EVA / Boeing 787-10' },
-      { id: '260511-nh987', date: '2026-05-11', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Boeing 767-300 · Seat 41A' },
-      { id: '260611-nh82', date: '2026-06-11', from: 'CTS', depTime: '2030', to: 'HND', arrTime: '2210', flightNo: 'NH82', note: 'ANA / Boeing 777-200 ER · Seat 44A' },
-      { id: '260612-nh473', date: '2026-06-12', from: 'HND', depTime: '1305', to: 'OKA', arrTime: '1545', flightNo: 'NH473', note: 'ANA / Boeing 787-10' },
-      { id: '260612-nh472', date: '2026-06-12', from: 'OKA', depTime: '1635', to: 'HND', arrTime: '1915', flightNo: 'NH472', note: 'ANA / Boeing 787-10 · Seat 41A' },
-      { id: '260613-nh467', date: '2026-06-13', from: 'HND', depTime: '0815', to: 'OKA', arrTime: '1055', flightNo: 'NH467', note: 'ANA / Boeing 777-300 · Seat 30K' },
-      { id: '260613-nh464', date: '2026-06-13', from: 'OKA', depTime: '1155', to: 'HND', arrTime: '1430', flightNo: 'NH464', note: 'ANA / Boeing 777-300 · Seat 54K' },
+      { id: '260317-nh0070', date: '2026-03-17', from: 'CTS', depTime: '1630', to: 'HND', arrTime: '1815', flightNo: 'NH0070', note: 'ANA / Boeing 787-10 · Seat 45A' },
+      { id: '260323-nh0077', date: '2026-03-23', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH0077', note: 'ANA / Boeing 777-200 ER · Seat 45K' },
+      { id: '260410-nh0056', date: '2026-04-10', from: 'CTS', depTime: '1030', to: 'HND', arrTime: '1210', flightNo: 'NH0056', note: 'ANA / Boeing 787-10 · Seat 49K' },
+      { id: '260413-nh0987', date: '2026-04-13', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Boeing 737-800 · Seat 29A' },
+      { id: '260428-nh0084', date: '2026-04-28', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2305', flightNo: 'NH0084', note: 'ANA / Airbus A321neo · Seat 34A' },
+      { id: '260430-nh0583', date: '2026-04-30', from: 'HND', depTime: '0715', to: 'MYJ', arrTime: '0845', flightNo: 'NH0583', note: 'ANA / Boeing 787-8 · Seat 27K' },
+      { id: '260501-nh0796', date: '2026-05-01', from: 'OIT', depTime: '1320', to: 'HND', arrTime: '1455', flightNo: 'NH0796', note: 'ANA / Airbus A321 · Seat 5A' },
+      { id: '260507-br0183', date: '2026-05-07', from: 'NRT', depTime: '1325', to: 'TPE', arrTime: '1605', flightNo: 'BR0183', note: 'EVA / Boeing 787-10 · Seat 21K' },
+      { id: '260508-br0196', date: '2026-05-08', from: 'TPE', depTime: '1520', to: 'NRT', arrTime: '1940', flightNo: 'BR0196', note: 'EVA / Boeing 787-10' },
+      { id: '260511-nh0987', date: '2026-05-11', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Boeing 767-300 · Seat 41A' },
+      { id: '260611-nh0082', date: '2026-06-11', from: 'CTS', depTime: '2030', to: 'HND', arrTime: '2210', flightNo: 'NH0082', note: 'ANA / Boeing 777-200 ER · Seat 44A' },
+      { id: '260612-nh0473', date: '2026-06-12', from: 'HND', depTime: '1305', to: 'OKA', arrTime: '1545', flightNo: 'NH0473', note: 'ANA / Boeing 787-10' },
+      { id: '260612-nh0472', date: '2026-06-12', from: 'OKA', depTime: '1635', to: 'HND', arrTime: '1915', flightNo: 'NH0472', note: 'ANA / Boeing 787-10 · Seat 41A' },
+      { id: '260613-nh0467', date: '2026-06-13', from: 'HND', depTime: '0815', to: 'OKA', arrTime: '1055', flightNo: 'NH0467', note: 'ANA / Boeing 777-300 · Seat 30K' },
+      { id: '260613-nh0464', date: '2026-06-13', from: 'OKA', depTime: '1155', to: 'HND', arrTime: '1430', flightNo: 'NH0464', note: 'ANA / Boeing 777-300 · Seat 54K' },
       { id: '260613-nh1097', date: '2026-06-13', from: 'HND', depTime: '1650', to: 'OKA', arrTime: '1930', flightNo: 'NH1097', note: 'ANA / Boeing 787-9 · Seat 45K' },
       { id: '260613-nh2426', date: '2026-06-13', from: 'OKA', depTime: '2025', to: 'HND', arrTime: '2250', flightNo: 'NH2426', note: 'ANA / Boeing 737-800 · Seat 1F' },
-      { id: '260614-nh461', date: '2026-06-14', from: 'HND', depTime: '0625', to: 'OKA', arrTime: '0905', flightNo: 'NH461', note: 'ANA / Boeing 737-800 · Seat 28K' },
-      { id: '260614-nh994', date: '2026-06-14', from: 'OKA', depTime: '1020', to: 'HND', arrTime: '1245', flightNo: 'NH994', note: 'ANA / Boeing 777-200 ER · Seat 41A' },
-      { id: '260614-nh475', date: '2026-06-14', from: 'HND', depTime: '1445', to: 'OKA', arrTime: '1725', flightNo: 'NH475', note: 'ANA / Boeing 777-200 ER · Seat 45K' },
+      { id: '260614-nh0461', date: '2026-06-14', from: 'HND', depTime: '0625', to: 'OKA', arrTime: '0905', flightNo: 'NH0461', note: 'ANA / Boeing 737-800 · Seat 28K' },
+      { id: '260614-nh0994', date: '2026-06-14', from: 'OKA', depTime: '1020', to: 'HND', arrTime: '1245', flightNo: 'NH0994', note: 'ANA / Boeing 777-200 ER · Seat 41A' },
+      { id: '260614-nh0475', date: '2026-06-14', from: 'HND', depTime: '1445', to: 'OKA', arrTime: '1725', flightNo: 'NH0475', note: 'ANA / Boeing 777-200 ER · Seat 45K' },
       { id: '260614-nh1098', date: '2026-06-14', from: 'OKA', depTime: '2040', to: 'HND', arrTime: '2300', flightNo: 'NH1098', note: 'ANA / Boeing 787-9 · Seat 30K' },
-      { id: '260615-nh461', date: '2026-06-15', from: 'HND', depTime: '0625', to: 'OKA', arrTime: '0905', flightNo: 'NH461', note: 'ANA / Boeing 737-800 · Seat 15A' },
-      { id: '260615-nh994', date: '2026-06-15', from: 'OKA', depTime: '1020', to: 'HND', arrTime: '1245', flightNo: 'NH994', note: 'ANA / Boeing 767-300 · Seat 9C' },
-      { id: '260615-nh475', date: '2026-06-15', from: 'HND', depTime: '1445', to: 'OKA', arrTime: '1725', flightNo: 'NH475', note: 'ANA / Boeing 777-200 ER · Seat 15D' },
+      { id: '260615-nh0461', date: '2026-06-15', from: 'HND', depTime: '0625', to: 'OKA', arrTime: '0905', flightNo: 'NH0461', note: 'ANA / Boeing 737-800 · Seat 15A' },
+      { id: '260615-nh0994', date: '2026-06-15', from: 'OKA', depTime: '1020', to: 'HND', arrTime: '1245', flightNo: 'NH0994', note: 'ANA / Boeing 767-300 · Seat 9C' },
+      { id: '260615-nh0475', date: '2026-06-15', from: 'HND', depTime: '1445', to: 'OKA', arrTime: '1725', flightNo: 'NH0475', note: 'ANA / Boeing 777-200 ER · Seat 15D' },
       { id: '260615-nh1096', date: '2026-06-15', from: 'OKA', depTime: '1945', to: 'HND', arrTime: '2210', flightNo: 'NH1096', note: 'ANA / Boeing 787-9 · Seat 5H · FIRST' },
-      { id: '260616-nh987', date: '2026-06-16', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Boeing 767-300 · Seat 13A' },
+      { id: '260616-nh0987', date: '2026-06-16', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Boeing 767-300 · Seat 13A' },
       { id: '260618-nh4930', date: '2026-06-18', from: 'RIS', depTime: '1405', to: 'CTS', arrTime: '1455', flightNo: 'NH4930', note: 'ANA / Boeing 737-800 · Seat 30K' },
       { id: '260722-nh1262', date: '2026-07-22', from: 'CTS', depTime: '1005', to: 'FSZ', arrTime: '1155', flightNo: 'NH1262', note: 'ANA / Boeing 737-800 · Seat 2A · FIRST' },
       { id: '260722-nh1263', date: '2026-07-22', from: 'FSZ', depTime: '1240', to: 'OKA', arrTime: '1505', flightNo: 'NH1263', note: 'ANA / Boeing 737-800 · Seat 15K' },
       { id: '260722-nh1777', date: '2026-07-22', from: 'OKA', depTime: '1615', to: 'ISG', arrTime: '1715', flightNo: 'NH1777', note: 'ANA / Boeing 737-800 · Seat 1H · FIRST' },
       { id: '260722-nh2450', date: '2026-07-22', from: 'ISG', depTime: '1845', to: 'OKA', arrTime: '1945', flightNo: 'NH2450', note: 'ANA / Boeing 737-800 · Seat 1F' },
-      { id: '260722-nh478', date: '2026-07-22', from: 'OKA', depTime: '2040', to: 'HND', arrTime: '2310', flightNo: 'NH478', note: 'ANA / Boeing 737-800 · Seat 1C · FIRST' },
-      { id: '260723-nh987', date: '2026-07-23', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Boeing 767-300' },
-      { id: '260806-nh52', date: '2026-08-06', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1005', flightNo: 'NH52', note: 'ANA / Boeing 787-9 · Seat 45K' },
+      { id: '260722-nh0478', date: '2026-07-22', from: 'OKA', depTime: '2040', to: 'HND', arrTime: '2310', flightNo: 'NH0478', note: 'ANA / Boeing 737-800 · Seat 1C · FIRST' },
+      { id: '260723-nh0987', date: '2026-07-23', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Boeing 767-300' },
+      { id: '260806-nh0052', date: '2026-08-06', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1005', flightNo: 'NH0052', note: 'ANA / Boeing 787-9 · Seat 45K' },
       { id: '260821-nh4731', date: '2026-08-21', from: 'HND', depTime: '1750', to: 'CTS', arrTime: '1920', flightNo: 'NH4731', note: 'ANA / Boeing 767-300' },
       { id: '260829-jl2761', date: '2026-08-29', from: 'OKD', depTime: '0800', to: 'KUH', arrTime: '0845', flightNo: 'JL2761', note: 'JAL / ATR 42-600 · Seat 1D' },
-      { id: '260829-jl540', date: '2026-08-29', from: 'KUH', depTime: '1010', to: 'HND', arrTime: '1155', flightNo: 'JL540', note: 'JAL / Boeing 737-800 · Seat 34K' },
-      { id: '260831-nh77', date: '2026-08-31', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH77', note: 'ANA / Boeing 777-200 ER · Seat 38K' },
-      { id: '260911-nh376', date: '2026-09-11', from: 'MBE', depTime: '1300', to: 'HND', arrTime: '1450', flightNo: 'NH376', note: 'ANA / Boeing 737-800 · Seat 29A' },
-      { id: '260917-nh987', date: '2026-09-17', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Boeing 767-300' },
+      { id: '260829-jl0540', date: '2026-08-29', from: 'KUH', depTime: '1010', to: 'HND', arrTime: '1155', flightNo: 'JL0540', note: 'JAL / Boeing 737-800 · Seat 34K' },
+      { id: '260831-nh0077', date: '2026-08-31', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2030', flightNo: 'NH0077', note: 'ANA / Boeing 777-200 ER · Seat 38K' },
+      { id: '260911-nh0376', date: '2026-09-11', from: 'MBE', depTime: '1300', to: 'HND', arrTime: '1450', flightNo: 'NH0376', note: 'ANA / Boeing 737-800 · Seat 29A' },
+      { id: '260917-nh0987', date: '2026-09-17', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Boeing 767-300' },
       { id: '260921-nh4842', date: '2026-09-21', from: 'WKJ', depTime: '1145', to: 'CTS', arrTime: '1240', flightNo: 'NH4842', note: 'ANA / DHC-8-400 Dash 8Q · Seat 1B' },
-      { id: '260921-nh64', date: '2026-09-21', from: 'CTS', depTime: '1330', to: 'HND', arrTime: '1510', flightNo: 'NH64', note: 'ANA / Boeing 787-9 · Seat 29K' },
-      { id: '260924-nh987', date: '2026-09-24', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH987', note: 'ANA / Boeing 767-300 · Seat 51K' },
+      { id: '260921-nh0064', date: '2026-09-21', from: 'CTS', depTime: '1330', to: 'HND', arrTime: '1510', flightNo: 'NH0064', note: 'ANA / Boeing 787-9 · Seat 29K' },
+      { id: '260924-nh0987', date: '2026-09-24', from: 'HND', depTime: '0620', to: 'CTS', arrTime: '0750', flightNo: 'NH0987', note: 'ANA / Boeing 767-300 · Seat 51K' },
       { id: '260926-nh4800', date: '2026-09-26', from: 'CTS', depTime: '0750', to: 'SDJ', arrTime: '0900', flightNo: 'NH4800', note: 'ANA / Boeing 737-700 · Seat 24F' },
       { id: '260930-nh4930', date: '2026-09-30', from: 'RIS', depTime: '1405', to: 'CTS', arrTime: '1455', flightNo: 'NH4930', note: 'ANA / Boeing 737-800' },
       { id: '261002-nh4744', date: '2026-10-02', from: 'CTS', depTime: '2120', to: 'HND', arrTime: '2300', flightNo: 'NH4744', note: 'ANA / Boeing 737-700 · Seat 4F' },
-      { id: '261006-nh51', date: '2026-10-06', from: 'HND', depTime: '0700', to: 'CTS', arrTime: '0830', flightNo: 'NH51', note: 'ANA / Boeing 787-10 · Seat 16K' },
+      { id: '261006-nh0051', date: '2026-10-06', from: 'HND', depTime: '0700', to: 'CTS', arrTime: '0830', flightNo: 'NH0051', note: 'ANA / Boeing 787-10 · Seat 16K' },
       { id: '261130-jl2727', date: '2026-11-30', from: 'OKD', depTime: '1755', to: 'MMB', arrTime: '1840', flightNo: 'JL2727', note: 'JAL / ATR 42-300 / 320 · Seat 8A' },
       { id: '261130-nh4868', date: '2026-11-30', from: 'MMB', depTime: '2000', to: 'CTS', arrTime: '2050', flightNo: 'NH4868', note: 'ANA / DHC-8-400 Dash 8Q · Seat 18D' },
-      { id: '261130-nh988', date: '2026-11-30', from: 'CTS', depTime: '2145', to: 'HND', arrTime: '2330', flightNo: 'NH988', note: 'ANA / Airbus A321 · Seat 37A' },
-      { id: '261207-nh77', date: '2026-12-07', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH77', note: 'ANA / Boeing 777-200 ER · Seat 45A' },
+      { id: '261130-nh0988', date: '2026-11-30', from: 'CTS', depTime: '2145', to: 'HND', arrTime: '2330', flightNo: 'NH0988', note: 'ANA / Airbus A321 · Seat 37A' },
+      { id: '261207-nh0077', date: '2026-12-07', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH0077', note: 'ANA / Boeing 777-200 ER · Seat 45A' },
       { id: '261211-nh1898', date: '2026-12-11', from: 'CTS', depTime: '1140', to: 'AOJ', arrTime: '1235', flightNo: 'NH1898', note: 'ANA / DHC-8-400 Dash 8Q' },
-      { id: '261231-nh56', date: '2026-12-31', from: 'CTS', depTime: '1030', to: 'HND', arrTime: '1210', flightNo: 'NH56', note: 'ANA / Boeing 777-300' },
-      { id: '270104-nh77', date: '2027-01-04', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH77', note: 'ANA / Boeing 787-9' },
-      { id: '251123-nh752', date: '2025-11-23', from: 'KMQ', depTime: '0735', to: 'HND', arrTime: '0845', flightNo: 'NH752', note: 'ANA / Boeing 737-800 · Seat 29A' },
-      { id: '260301-nu842', date: '2026-03-01', from: 'KTD', depTime: '1240', to: 'OKA', arrTime: '1350', flightNo: 'NU842', note: 'JTA / DHC-8-400 Dash 8Q · Seat 4A' },
+      { id: '261231-nh0056', date: '2026-12-31', from: 'CTS', depTime: '1030', to: 'HND', arrTime: '1210', flightNo: 'NH0056', note: 'ANA / Boeing 777-300' },
+      { id: '270104-nh0077', date: '2027-01-04', from: 'HND', depTime: '1900', to: 'CTS', arrTime: '2035', flightNo: 'NH0077', note: 'ANA / Boeing 787-9' },
+      { id: '251123-nh0752', date: '2025-11-23', from: 'KMQ', depTime: '0735', to: 'HND', arrTime: '0845', flightNo: 'NH0752', note: 'ANA / Boeing 737-800 · Seat 29A' },
+      { id: '260301-nu0842', date: '2026-03-01', from: 'KTD', depTime: '1240', to: 'OKA', arrTime: '1350', flightNo: 'NU0842', note: 'JTA / DHC-8-400 Dash 8Q · Seat 4A' },
       { id: '250930-nh4930', date: '2025-09-30', from: 'RIS', depTime: '1405', to: 'CTS', arrTime: '1455', flightNo: 'NH4930', note: 'ANA / Boeing 737-800' },
       { id: '250929-nh4929', date: '2025-09-29', from: 'CTS', depTime: '1230', to: 'RIS', arrTime: '1330', flightNo: 'NH4929', note: 'ANA / Boeing 737-800' },
-      { id: '260226-nu841', date: '2026-02-26', from: 'OKA', depTime: '1110', to: 'KTD', arrTime: '1210', flightNo: 'NU841', note: 'JTA / DHC-8-400 Dash 8Q · Seat 3K' }
+      { id: '260226-nu0841', date: '2026-02-26', from: 'OKA', depTime: '1110', to: 'KTD', arrTime: '1210', flightNo: 'NU0841', note: 'JTA / DHC-8-400 Dash 8Q · Seat 3K' }
       // ▼ 新しいフライトを追加する例（直前の行末にカンマ「,」を付ける）
       // ,
-      // { id: '270215-nh52', date: '2027-02-15', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1010', flightNo: 'NH52', note: 'ANA / Boeing 787-10 · Seat 45K' }
+      // { id: '270215-nh0052', date: '2027-02-15', from: 'CTS', depTime: '0830', to: 'HND', arrTime: '1010', flightNo: 'NH0052', note: 'ANA / Boeing 787-10 · Seat 45K' }
     ];
 
     const params = new URLSearchParams(window.location.search);
